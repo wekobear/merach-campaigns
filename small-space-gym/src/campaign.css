@@ -1,0 +1,293 @@
+/* Net gaps are owned by the following module. Avoid stacking two sections' padding. */
+.gym-page {
+  --gap-s:32px; --gap-m:48px; --gap-l:80px; --gap-xl:120px;
+  --grid:24px; --gutter:max(48px, (100vw - 1440px)/2); --header:60px;
+  --muted:#52565a; --edge:#dedfdf; --mist:#f5f6f6;
+  background:white; color:#111; font-size:16px; line-height:1.5; overflow:visible;
+}
+@media(min-width:1680px) {
+  .gym-page {--gap-s:40px; --gap-m:64px; --gap-l:96px; --gap-xl:160px}
+}
+@media(max-width:1279px) {
+  .gym-page {--gap-s:24px; --gap-m:40px; --gap-l:64px; --gap-xl:96px}
+}
+@media(max-width:1100px) {.gym-page {--gutter:24px}}
+@media(max-width:767px) {
+  .gym-page {--gap-s:16px; --gap-m:32px; --gap-l:48px; --gap-xl:100px; --grid:16px; --gutter:16px; --header:56px; font-size:15px}
+}
+.gym-page main {display:flex;flex-direction:column}
+.gym-page .gym-block, .gym-end {margin-block-start:var(--gap-xl)}
+.gym-page #rooms {margin-block-start:var(--gap-m)}
+.gym-page #sets, .gym-page #faq, .gym-end {margin-block-start:var(--gap-l)}
+.gym-page #room-detail:not(:empty) {margin-top:var(--gap-s)}
+.pl-shell .gym-page [id] {scroll-margin-top:calc(var(--header) + 16px)}
+.gym-page [tabindex="-1"] {outline:none}
+.gym-page :is(button,a) {cursor:pointer;min-height:44px;min-width:44px}
+.gym-page :is(button,a,label):focus-visible,.gym-page label:has(input:focus-visible),.comparison-table:focus-visible {outline:2px solid #0078a5;outline-offset:2px}
+.gym-page h1,.gym-page h2,.gym-page h3,.gym-page h4 {margin:0;text-wrap:balance}
+.gym-page main h2 {font-size:clamp(36px,3vw,48px);line-height:1.16;letter-spacing:-.045em;font-weight:600}
+.gym-page main h3 {font-size:clamp(24px,2vw,32px);line-height:1.2;letter-spacing:-.03em;font-weight:600}
+.gym-page main h4 {font-size:20px;font-weight:600;line-height:1.28;letter-spacing:-.02em}
+.gym-page main p {color:var(--muted);line-height:1.5}
+.gym-page .gym-note {font-size:14px;margin-top:16px}
+.gym-page .mv3-store-header {position:sticky;top:0;z-index:30}
+.gym-page .mv3-store-inner {min-height:var(--header);margin-inline:var(--gutter);grid-template-columns:minmax(124px,1fr) auto minmax(124px,1fr)}
+.gym-page .mv3-store-inner nav {gap:0 clamp(16px,3vw,64px);font-size:14px}
+.gym-page .mv3-store-inner nav a {justify-content:center}
+.gym-page .mv3-store-tools {gap:8px}
+.gym-page .mv3-store-tool span {white-space:nowrap;width:auto;line-height:1.5;font-size:14px}
+.gym-page .mv3-store-footer {min-height:0;padding-block:var(--gap-m)}
+.gym-page .mv3-footer-main {grid-template-columns:2fr 1fr;grid-template-areas:'support company';gap:var(--grid)}
+.gym-page .mv3-footer-main nav a {min-height:44px}
+.gym-page .mv3-footer-main nav ul {display:flex;gap:0 var(--grid);flex-wrap:wrap;max-width:none}
+.gym-page .mv3-footer-main h2 {margin-bottom:8px}
+.gym-page .mv3-footer-legal {margin-top:24px;padding-top:24px}
+.gym-actions,.gym-link,.gym-button,.gym-section-head,.gym-selection {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gym-section-head {justify-content:space-between}
+.gym-section-head>p {flex:1}
+.gym-link {text-decoration:underline;text-underline-offset:4px;gap:8px;display:inline-flex;color:#111;font-weight:550;font-size:15px}
+.gym-link:hover {color:#006387}
+.gym-page .gym-button,.sp-cta button,.sp-editor>button {
+  display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:48px;max-width:100%;
+  padding:12px 20px;border:1px solid #000;border-radius:6px;background:#000;color:#fff;
+  font-size:15px;font-weight:600;line-height:20px;text-decoration:none;transition:background .18s,color .18s,border-color .18s
+}
+.gym-page .outline-action,.gym-page .light-action,.sp-cta button:last-child {color:#111;background:white}
+.gym-page .light-action,.gym-page .inverse-action {border-color:white}
+@media(hover:hover){
+  .gym-page .gym-button:hover:not(:disabled),.sp-cta button:hover,.sp-editor>button:hover {background:#14c3ff;border-color:#14c3ff;color:#000;opacity:1}
+  .gym-page .outline-action:hover:not(:disabled),.sp-cta button:last-child:hover {background:#000;color:white;border-color:#000}
+  .gym-page .inverse-action:hover:not(:disabled) {background:#fff;color:#000;border-color:#fff}
+}
+/* Hero and room selection */
+.gym-hero {background:#f1f1ee;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.gym-copy {padding:48px 32px 48px var(--gutter)}
+.gym-copy h1 {font-size:clamp(40px,4vw,64px);line-height:1.08;font-weight:620;letter-spacing:-.05em;max-width:18ch}
+.gym-copy p {margin:20px 0 32px;max-width:35ch;font-size:clamp(18px,1.3vw,22px)}
+.gym-hero>img {width:100%;height:100%;min-height:clamp(360px,27vw,540px);max-height:600px;object-fit:cover;object-position:50% 73%;align-self:stretch;aspect-ratio:1.85}
+.gym-hero .gym-button,.gym-end .gym-button {padding-inline:24px;min-height:52px;font-size:16px}
+.room-tiles,.gym-sets {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--grid);margin-top:var(--gap-s)}
+.room-tiles button {display:block;text-align:left;border-radius:8px}
+.room-tiles img {display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 60%;border-radius:8px}
+.room-tiles span {display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:12px;font-size:clamp(18px,1.25vw,22px);font-weight:600;letter-spacing:-.025em}
+.room-tiles i {display:grid;place-content:center;border-radius:50%;background:var(--mist);color:#151515;width:32px;height:32px;flex:none;transition:background .18s}
+.room-tiles button:hover i {background:#14c3ff}
+.room-tiles [aria-pressed=true] i {background:#111;color:#fff}
+.room-tiles [aria-pressed=true] img {outline:3px solid #14c3ff;outline-offset:-3px}
+.room-scene {display:grid;grid-template-columns:1fr 1fr;background:var(--mist);border-radius:8px;overflow:hidden;align-items:center}
+.room-image {position:relative}
+.room-image img {display:block;width:100%;height:auto}
+.room-image>span {position:absolute;left:16px;top:16px;background:#fffffff2;color:#292929;padding:4px 12px;font-size:13px;font-weight:500;border-radius:4px}
+.room-pin {display:grid;place-content:center;width:44px;height:44px;position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#ffffff66}
+.room-pin i {width:32px;height:32px;border-radius:50%;background:#14c3ff;border:2px solid white;display:grid;place-content:center;color:#000}
+.room-pin:hover i {background:#000;color:white}
+.room-copy {padding:var(--gap-s) var(--gap-m);display:grid;gap:16px;justify-items:start}
+.room-check {border-block:1px solid #d8d9d9;padding-block:16px;display:flex;gap:12px;align-items:flex-start;width:100%}
+.room-check svg {margin-top:4px;flex-shrink:0}
+.room-check small {display:block;color:var(--muted);margin-top:4px;font-size:14px}
+.room-picks strong {color:black;margin-left:8px;white-space:nowrap}
+/* Finder */
+.finder,.recommendations,.gym-filters,.gym-noise,.gym-questions {margin-top:var(--gap-s)}
+.finder {background:var(--mist);padding:var(--gap-s) max(var(--gap-s),(100% - 800px)/2);border-radius:8px}
+.finder ol {list-style:none;display:flex;align-items:center;gap:16px;padding:0;margin:0 0 24px}
+.finder li {display:flex;align-items:center;gap:8px;font-weight:550;color:#64676a;white-space:nowrap}
+.finder li:not(:last-child) {flex:1}
+.finder li:not(:last-child):after {display:block;content:'';height:1px;flex:1;background:#cbcdce;margin-left:8px}
+.finder li[aria-current],.finder li[data-done=true] {color:#000}
+.finder b {height:28px;width:28px;border-radius:50%;border:1px solid #c0c2c3;display:grid;place-content:center;font-size:14px}
+.finder li[aria-current] b {background:#000;color:white;border-color:black}
+.finder li[data-done=true] b {background:#14c3ff;border-color:#14c3ff}
+.finder legend {font-size:24px;line-height:1.25;font-weight:600;margin-bottom:16px;letter-spacing:-.02em}
+.finder fieldset {min-width:0}
+.finder label,.comparison-select label {display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;background:white;cursor:pointer;border-radius:6px;border:1px solid var(--edge)}
+.finder label+label {margin-top:8px}
+.finder label:has(:checked),.comparison-select label:has(:checked) {border-color:#111;box-shadow:inset 0 0 0 1px #111}
+.gym-page main input {height:18px;width:18px;accent-color:black;cursor:pointer;flex-shrink:0}
+.finder .gym-actions {margin-top:24px}
+.finder-result>p,#sets>p,#compare .gym-section-head {margin-top:16px}
+.recommendations {display:grid;gap:var(--grid);grid-template-columns:repeat(3,minmax(0,1fr))}
+.recommendations article,.gym-sets article {border:1px solid var(--edge);padding:var(--grid);border-radius:8px;display:flex;flex-direction:column;gap:12px}
+.recommendations b {font-size:14px;background:#def6ff;color:#004c69;border-radius:4px;align-self:start;padding:4px 8px}
+.result-photo {display:flex;min-width:0}
+.result-photo img {flex:1;width:0;height:160px;object-fit:contain}
+.recommendations h3,.gym-sets h3 {font-size:22px!important}
+.result-actions {margin-top:auto;display:grid;justify-items:start;gap:4px}
+.result-actions .gym-actions {gap:8px}
+.result-actions .gym-link {flex-wrap:nowrap;text-align:left}
+/* Catalog */
+.gym-selection span {padding:8px 16px;background:#e1f6fd;color:#004966;font-weight:600;border-radius:6px}
+.gym-filters {display:grid;gap:12px}
+.gym-filters label {display:none}
+.gym-filters>div {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gym-filters strong {min-width:96px}
+.gym-filters button {font-size:15px;min-height:44px;border:1px solid var(--edge);padding:8px 16px;border-radius:6px}
+.gym-filters button[aria-pressed=true] {color:white;background:#111;border-color:#111}
+.gym-filters button:hover {border-color:#111}
+.equipment-group,.empty-selection {margin-top:var(--gap-m)}
+.equipment-list {margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--grid)}
+.equipment-list article {min-width:0;display:grid;align-items:center;gap:16px;border-bottom:1px solid var(--edge);padding:20px 0}
+.equipment-list article:focus {outline:2px solid #14c3ff;outline-offset:4px;border-radius:4px}
+.equipment-name {align-self:start}
+.equipment-name p {font-size:15px;margin-top:8px}
+.equipment-photo {grid-template-columns:1fr auto;align-content:start}
+.equipment-photo strong {font-size:20px;align-self:start;font-variant-numeric:tabular-nums}
+.equipment-photo .gym-actions,.equipment-art {grid-column:1/-1}
+.equipment-list .equipment-photo {padding:0 0 24px;grid-template-rows:auto 1fr auto}
+.equipment-art {display:grid;place-items:center;border-radius:8px;background:var(--mist);padding:16px;min-width:0}
+.equipment-art img {width:100%;height:clamp(200px,18vw,320px);object-fit:contain;mix-blend-mode:multiply}
+.equipment-row {grid-column:1/-1;grid-template-columns:1fr auto}
+.equipment-row h4 {font-size:18px!important}
+.equipment-row .gym-button {padding-block:8px;min-height:44px}
+@media(min-width:980px){
+  .by-room {display:grid;grid-template-columns:repeat(var(--models),minmax(0,1fr));gap:var(--grid)}
+  .by-room .equipment-group {grid-column:span var(--count)}
+  .by-room .equipment-list {grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+  .by-room .equipment-row {grid-template-columns:1fr}
+  .by-room .equipment-list .gym-button {padding-inline:12px;font-size:14px}
+}
+@media(min-width:768px){
+  :not(.by-room)>.equipment-group .equipment-photo:only-child {grid-column:1/-1;grid-template-columns:32% 1fr;grid-template-rows:1fr auto 1fr;align-items:end}
+  :not(.by-room)>.equipment-group .equipment-photo:only-child .equipment-art {grid-area:1/1/-1/2}
+  :not(.by-room)>.equipment-group .equipment-photo:only-child .gym-actions {grid-column:2;align-self:start}
+}
+/* Compare, sets and guides */
+.comparison-select {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0 24px}
+.comparison-select label {gap:8px;padding:8px 12px;min-height:44px;font-size:15px}
+.comparison-select label:has(:disabled) {color:#737679;cursor:default;background:var(--mist)}
+.compare-hint {display:none}
+.comparison-table {max-width:100%;overflow:auto;overscroll-behavior-inline:contain}
+.comparison-table table {text-align:left;font-size:14px;width:100%;border-spacing:0;border-collapse:separate}
+.comparison-table tr {background:white}
+.comparison-table tbody tr:nth-child(even) {background:var(--mist)}
+.comparison-table :is(td,th) {padding:12px 16px;vertical-align:middle}
+.comparison-table thead th {background:#111;color:#fff;white-space:nowrap;font-weight:550}
+.comparison-table tbody th {background:inherit;padding-block:4px}
+.comparison-table th:first-child {position:sticky;left:0}
+.comparison-table td:nth-child(-n+3) {white-space:nowrap}
+.comparison-table td:last-child {min-width:200px}
+.comparison-table .gym-link {font-size:14px;flex-wrap:nowrap}
+.gym-sets article {background:var(--mist);border:0;gap:0}
+.gym-sets h3 {margin-bottom:12px!important}
+.set-item {display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:16px;font-weight:550}
+.set-item:last-child {border-top:1px solid var(--edge);padding-bottom:0}
+.set-item small {color:var(--muted);display:block;font-weight:400;margin-top:4px}
+.set-item:hover {text-decoration:underline}
+.gym-noise {display:grid;grid-template-columns:1fr 1.1fr;gap:var(--gap-m);margin-bottom:var(--gap-m);align-items:center}
+.gym-noise>img {height:100%;width:100%;object-fit:cover;aspect-ratio:1.5;max-height:520px;object-position:center 42%;border-radius:8px}
+.gym-noise>div>div {display:flex;gap:16px;padding-block:20px;align-items:start;border-bottom:1px solid var(--edge)}
+.gym-noise>div>div:first-child {padding-top:0}
+.gym-noise h3 {font-size:22px!important;margin-bottom:4px!important}
+.gym-noise>div>p {font-size:14px;margin-top:16px}
+.gym-questions button {padding-block:20px}
+.gym-questions button>span {font-size:18px}
+.gym-questions [id$="-panel"]>div>div {font-size:16px;max-width:90ch}
+.gym-end {text-align:center;background:#000;color:white;padding:var(--gap-l) var(--gutter)}
+.gym-page .gym-end p {color:white;font-size:18px;margin:16px auto 32px}
+.gym-end .gym-actions {justify-content:center}
+@media(max-width:1100px){
+  .gym-page .mv3-store-inner nav {gap:0 12px;font-size:13px}
+  .gym-copy {padding-right:20px}
+  .gym-hero .gym-button {font-size:14px;padding:12px}
+  .room-copy {padding:24px;gap:12px;font-size:15px}
+  .room-check {padding-block:12px}
+  .gym-sets {grid-template-columns:1fr 1fr}
+  .gym-sets h3 {min-height:auto}
+  .gym-hero>img {min-height:360px;aspect-ratio:auto}
+}
+@media(max-width:900px){
+  .gym-page .mv3-store-inner {grid-template-columns:104px auto 88px}
+  .room-tiles {gap:16px}
+  .room-tiles span {font-size:16px}
+  .room-tiles i {width:24px;height:24px}
+  .gym-hero .gym-actions {display:grid;max-width:280px}
+  .gym-hero .gym-button {min-height:44px}
+  .room-scene {grid-template-columns:1fr 1.15fr}
+  .gym-noise {gap:24px}
+  .recommendations {grid-template-columns:1fr}
+  .equipment-photo .gym-actions {gap:8px}
+  .equipment-photo .gym-button {font-size:14px;padding:8px 12px}
+}
+@media(min-width:768px) and (max-width:819px) {
+  .gym-page .mv3-store-inner nav {font-size:12px;gap:0 8px}
+}
+@media(max-width:767px){
+  .gym-page .mv3-store-inner {margin-inline:4px}
+  .gym-page .mv3-store-tools {gap:0}
+  .gym-page .mv3-store-tools .mv3-store-tool span {font-size:13px}
+  .gym-page .mv3-footer-main {grid-template-columns:1fr 1fr}
+  .gym-page .mv3-footer-main nav ul {display:grid}
+  .gym-page .mv3-store-logo img {filter:none}
+  .gym-page main h2 {font-size:32px;line-height:1.12}
+  .gym-page main h3 {font-size:24px}
+  .gym-page main h4 {font-size:18px}
+  .gym-hero {display:flex;flex-direction:column;align-items:stretch}
+  .gym-copy {padding:32px var(--gutter) 24px}
+  .gym-copy h1 {font-size:clamp(32px,9vw,40px);line-height:1.1}
+  .gym-copy p {font-size:16px;margin:12px 0 20px;max-width:38ch}
+  .gym-hero>img {aspect-ratio:1.68;width:100%;min-height:0;max-height:340px;height:auto;object-position:center 76%}
+  .gym-hero .gym-actions,.gym-end .gym-actions {display:flex;gap:8px;max-width:none}
+  .gym-hero .gym-button {padding:8px;flex:1 1 auto;min-height:48px;letter-spacing:-.015em}
+  .gym-page .gym-button {font-size:14px}
+  .room-tiles {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  .room-tiles img {aspect-ratio:4/3}
+  .room-tiles span {margin-top:8px;font-size:16px}
+  .room-scene,.gym-noise,.equipment-list {grid-template-columns:100%}
+  .room-copy {padding:20px;gap:12px}
+  .room-copy .gym-button {width:100%}
+  .room-image>span {top:12px;left:12px;font-size:12px}
+  .room-check {gap:8px}
+  .room-check small {font-size:13px}
+  .gym-section-head {gap:4px}
+  .finder {padding:20px 16px}
+  .finder ol {gap:4px;margin-bottom:20px}
+  .finder li {font-size:13px;gap:4px}
+  .finder li:not(:last-child):after {margin:0}
+  .finder b {width:24px;height:24px;font-size:12px}
+  .finder legend {font-size:20px}
+  .finder label {gap:8px;padding:8px 12px}
+  .finder .gym-actions,.result-actions .gym-actions {gap:8px}
+  .finder .gym-button,.result-actions .gym-button,.equipment-list .gym-button {padding-inline:12px;flex:1 0 auto}
+  .finder .gym-button:first-child:not(:only-child) {flex:none}
+  .gym-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gym-filters>div {display:none}
+  .gym-filters label {display:grid;gap:4px;font-size:14px;font-weight:600}
+  .gym-filters select {appearance:auto;border:1px solid #c5c7c8;border-radius:6px;padding:8px;min-height:44px;color:#111;background:white;font-size:16px;font-weight:400;width:100%}
+  .by-room .equipment-group {margin-top:24px}
+  .by-room .equipment-list {margin-top:12px}
+  .by-room .equipment-list .equipment-photo {grid-template-columns:88px 1fr;gap:8px 12px;padding-bottom:16px}
+  .by-room .equipment-art {grid-area:1/1/3/2;padding:4px;align-self:start}
+  .by-room .equipment-art img {height:80px}
+  .by-room .equipment-photo strong {grid-column:2}
+  .by-room .equipment-name p {margin-top:4px}
+  .by-room .equipment-photo .gym-actions {margin-top:4px}
+  .by-room .equipment-photo+.equipment-photo {padding-top:16px}
+  .equipment-list {margin-top:16px}
+  .equipment-list .equipment-photo {gap:12px;grid-template-columns:1fr;grid-template-rows:auto}
+  .equipment-photo+.equipment-photo {padding-top:24px}
+  .equipment-photo strong {font-size:18px}
+  .equipment-name p {font-size:14px}
+  .equipment-row {gap:8px;grid-template-columns:1fr}
+  .equipment-row .gym-button {flex:none}
+  .gym-sets {grid-template-columns:100%}
+  .gym-sets h3 {margin-bottom:0!important}
+  .comparison-select {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+  .comparison-select label {padding:4px;font-size:13px;justify-content:center;gap:4px}
+  .compare-hint {display:block;font-size:13px;margin-bottom:8px}
+  .comparison-table :is(td,th) {padding:12px}
+  .gym-noise>img {aspect-ratio:1.42;height:auto;max-height:340px}
+  .gym-noise>div>div {padding-block:16px;gap:12px}
+  .gym-questions button>span {font-size:16px}
+  .gym-questions button {padding-block:16px}
+  .gym-questions [id$="-panel"]>div>div {font-size:15px}
+  .gym-page .gym-end p {font-size:16px;margin:12px auto 24px}
+  .gym-end .gym-button {width:100%;min-height:48px}
+}
+@media(max-width:369px){
+  .gym-hero .gym-button {width:100%}
+  .room-tiles span {font-size:14px}
+  .room-tiles i {width:20px;height:20px}
+  .comparison-select {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .finder li {font-size:12px}
+  .finder b {width:20px;height:20px}
+  .finder .gym-button {padding:8px}
+}

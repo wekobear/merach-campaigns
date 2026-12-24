@@ -1,13 +1,16 @@
 import {ArrowLeft,ArrowRight,ArrowUpRight,ChevronDown,Check,Box,Undo2,Redo2,RotateCw,Trash2,Plus,Minus,Maximize2,Scan,Map,ShoppingBag,Sofa,X,PackageOpen,Hand,Move,LayoutDashboard,ChevronLeft,ChevronRight,RefreshCw,Focus,Globe} from 'lucide'
+import {makeCampaign,scrollToSection} from './Campaign.jsx'
+import {rooms} from './guidance.js'
 import {makeSpace} from './Space.jsx'
 import {createStudio} from './studio.js'
 import {GEAR,FURN,LABELS,PLANS,initialItems,valid,findSpot,sizes,stowed,obj,snapUnderBed,underBed} from './plans.js'
 import {drawPlan} from './DrawPlan.jsx'
 
-export function makeApp(React,Button,asset,hosts,catalog){
+export function makeApp(React,kit,asset,content){
  const {useState,useEffect,useLayoutEffect,useRef,useContext}=React
  const Context=React.createContext(null)
- const Original=makeSpace(React,Button,asset)
+ const Original=makeSpace(React,kit.Button,asset)
+ const Campaign=makeCampaign(React,kit,asset,Icon,Context)
  const logo=asset('./assets/logo/logo-en.svg')
  const photo=type=>asset('./assets/small-space/'+type.toLowerCase()+'.jpg')
  const label=(type,zh)=>LABELS[type][zh?0:1]
@@ -16,15 +19,15 @@ export function makeApp(React,Button,asset,hosts,catalog){
  const area=p=>p.size[0]*p.size[1]+' ft²'
  const compact=(x,metric)=>metric?Math.round(x*100):+(x/.0254).toFixed(1)
  const desc=(it,metric)=>[it.w,it.d].map(x=>compact(x,metric)).join(' × ')+(metric?' cm':' in')
- const url=new URL(location.href)
  function read(){
-  const q=url.searchParams
-  const token=location.hash.match(/^#plan-([12])-(zh|en)(?:-(W50|P14|T12|R28)(?:-(studio|one|two|garage))?)?$/)
-  const scheme=Number(token?.[1]||q.get('scheme')||2)===1?1:2
-  const zh=(token?.[2]||q.get('lang'))!=='en'
+  const q=new URLSearchParams(location.search)
+  const token=location.hash.match(/^#plan-([12])-(zh|en)(?:-(W50|P14|T12|R28)(?:-(studio|one|two|garage))?)?(?:@(bedroom|living|corner|apartment))?$/)
+  const scheme=Number(token?.[1]||q.get('scheme')||1)===2?2:1
+  const zh=(token?.[2]||q.get('lang'))==='zh'
   const sku=token?token[3]:q.get('sku')
   const planId=token?token[4]:q.get('layout')
-  return {scheme,zh,sku:GEAR.includes(sku)?sku:null,planId:PLANS.find(p=>p.id===planId)?.id||null}
+  const room=token?token[5]:q.get('room')
+  return {scheme,zh,room:Object.hasOwn(rooms,room)?room:null,sku:GEAR.includes(sku)?sku:null,planId:PLANS.find(p=>p.id===planId)?.id||null}
  }
  function Icon({i,size=18}){
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.75" fill="none" strokeLinecap="round" strokeLinejoin="round">{i[2].map(([tag,attrs],key)=>React.createElement(tag,{...attrs,key}))}</svg>
@@ -34,38 +37,36 @@ export function makeApp(React,Button,asset,hosts,catalog){
    const {scheme,zh,go,t}=useContext(Context)
    return <div className="pl-bar"><div className="ss-wrap">
     <div className="pl-schemes" role="group" aria-label={t('切换方案','Design options')}>
-      {[1,2].map(n=><button key={n} data-scheme={n} aria-pressed={scheme===n} onClick={()=>go({scheme:n},true)}><span>{t('方案 ','Option ')}{n}</span><span>{n===1?t('全屋体验','Home tour'):t('空间规划','Room planner')}</span></button>)}
+      {[1,2].map(n=><button key={n} data-scheme={n} aria-pressed={scheme===n} onClick={()=>go({scheme:n},true)}><span>{n===1?'3D':'2D / 3D'}</span><span>{n===1?t('全屋体验','Home tour'):t('空间规划','Room planner')}</span></button>)}
     </div>
     <div className="pl-lang" role="group" aria-label={t('切换语言','Language')}><Icon i={Globe} size={15}/><button data-lang="zh" aria-pressed={zh} onClick={()=>go({zh:true},true)}>中文</button><b></b><button data-lang="en" aria-pressed={!zh} onClick={()=>go({zh:false},true)}>EN</button></div>
    </div></div>
  }
- function Grid({onShop}){
-   const {t,zh,scheme,choose,shopRef}=useContext(Context)
-   shopRef.current=onShop
-   return <section id="rooms" className="ss-wrap pl-grid">
-    <div className="pl-guide"><div><div className="pl-kicker"><i/>MERACH  /  {scheme===1?'HOME TOUR':'ROOM PLANNER'}</div>
-    <h2>{t('选一件器材，看看怎么摆。','See how it fits at home.')}</h2></div>
-    <div className="pl-process"><strong>{t('选器材','Equipment')}</strong><Icon i={ChevronRight} size={15}/>{scheme===2&&<>{t('选户型','Floor plan')}<Icon i={ChevronRight} size={15}/></>}{scheme===2?t('布置空间','Arrange'):t('查看空间','Explore')}</div></div>
-    <div className="pl-products">{GEAR.map(id=><button className="pl-pick" key={id} data-pick={id} onClick={()=>choose(id)}>
-     <div className="pl-photo"><img src={photo(id)} alt={id}/></div>
-     <div className="pl-productname"><div><small>MERACH {id}</small><h3>{label(id,zh)}</h3></div><span><Icon i={ArrowRight} size={19}/></span></div>
-     <div className="pl-action">{scheme===2?t('选择户型','Choose a floor plan'):t('在家中预览','Preview at home')}</div>
-    </button>)}</div>
+ function ChooseRoom(){
+   const {sku,go,t}=useContext(Context)
+   return <section className="ss-wrap choose-position">
+     <img src={photo(sku)} alt={sku}/>
+     <h1>{t('想把 '+sku+' 放在公寓的哪里？','Where in your apartment will you put '+sku+'?')}</h1>
+     <p>{t('请选择具体房间，开始 3D 试摆。','Choose a room to start your 3D preview.')}</p>
+     <div>{['living','bedroom','corner'].map(key=><button key={key} data-position={key} onClick={()=>go({room:key},true)}>
+       <img src={asset('./assets/'+rooms[key].photo)} alt=""/>
+       <span>{key==='corner'?t('训练角','Gym corner'):t(...rooms[key].label)}<Icon i={ArrowRight}/></span>
+     </button>)}</div>
    </section>
  }
  function WizardHeader(){
    const {t,scheme,planId,go,close}=useContext(Context)
    const steps=scheme===2?[t('选择器材','Equipment'),t('选择户型','Floor plan'),t('布置空间','Arrange')]:[t('选择器材','Equipment'),t('体验空间','Home tour')]
    const current=scheme===2&&planId?2:1
-   return <header className="pl-wiz"><button className="pl-brand" onClick={()=>close('rooms')} aria-label="MERACH"><img src={logo} alt="MERACH"/></button>
-     <nav>{steps.map((text,i)=><React.Fragment key={i}>{i>0&&<span/>}<button disabled={i>=current} aria-current={i===current?'step':undefined} onClick={()=>i===0?close('rooms'):go({planId:null})}><i>{i<current?<Icon i={Check} size={14}/>:i+1}</i>{text}</button></React.Fragment>)}</nav>
-     <Tool icon={X} title={t('返回活动页','Back to campaign')} action={()=>close('rooms')}/>
+   return <header className="pl-wiz"><button className="pl-brand" onClick={()=>close()} aria-label="MERACH"><img src={logo} alt="MERACH"/></button>
+     <nav>{steps.map((text,i)=><React.Fragment key={i}>{i>0&&<span/>}<button disabled={i>=current} aria-current={i===current?'step':undefined} onClick={()=>i===0?close():go({planId:null})}><i>{i<current?<Icon i={Check} size={14}/>:i+1}</i>{text}</button></React.Fragment>)}</nav>
+     <Tool icon={X} title={t('返回活动页','Back to campaign')} action={()=>close()}/>
    </header>
  }
  function ChoosePlan(){
    const {t,zh,sku,go,close,empty,setEmpty}=useContext(Context)
    return <section className="pl-choose ss-wrap">
-    <div className="pl-guide"><div><button className="pl-change" onClick={()=>close('rooms')}><Icon i={ArrowLeft} size={16}/><img src={photo(sku)} alt=""/>{sku} {label(sku,zh)}<span>{t('更换','Change')}</span></button>
+    <div className="pl-guide"><div><button className="pl-change" onClick={()=>close()}><Icon i={ArrowLeft} size={16}/><img src={photo(sku)} alt=""/>{sku} {label(sku,zh)}<span>{t('更换','Change')}</span></button>
      <h1>{t('哪种户型最像你家？','Which space feels like home?')}</h1>
      <p>{t('选择一个美式户型示例。进入后，可以自由调整器材和家具。','Start with a sample US floor plan, then move the equipment and furniture around.')}</p></div>
      <div className="pl-seg">{[false,true].map((v,i)=><button key={i} aria-pressed={v===empty} onClick={()=>setEmpty(v)}>{v?t('空房','Unfurnished'):t('带家具','Furnished')}</button>)}</div>
@@ -173,7 +174,7 @@ export function makeApp(React,Button,asset,hosts,catalog){
   })
   const gear=[sku,...GEAR.filter(s=>s!==sku)]
   const selectedGear=picked&&GEAR.includes(picked.type)
-  const product=selectedGear?catalog[zh?'zh':'en'].find(o=>o.id===picked.type):null
+  const product=selectedGear?content[zh?'zh':'en'].products.find(o=>o.id===picked.type):null
   const name=it=>(GEAR.includes(it.type)?it.type+' ':'')+label(it.type,zh)
   const sizeLine=it=>it.type==='P14'?t('尺寸示意','Illustration'):desc(it,metric)
   const canFold=picked&&stowed[picked.type]
@@ -234,44 +235,55 @@ export function makeApp(React,Button,asset,hosts,catalog){
   const {scheme,zh,sku,planId}=route
   const t=(cn,en)=>zh?cn:en
   const [empty,setEmpty]=useState(false)
-  const shopRef=useRef(),cache=useRef({})
+  const actions=useRef(),cache=useRef({}),origin=useRef('shop')
+  const data=content[zh?'zh':'en']
   const key=planId+'-'+sku+(empty?'-empty':'-full')
   function go(changes,replace=false,anchor){
     const next={...route,...changes}
-    const hash='#plan-'+next.scheme+'-'+(next.zh?'zh':'en')+(next.sku?'-'+next.sku+(next.planId?'-'+next.planId:''):'')
+    const hash='#plan-'+next.scheme+'-'+(next.zh?'zh':'en')+(next.sku?'-'+next.sku+(next.planId?'-'+next.planId:'')+(next.room?'@'+next.room:''):'')
     try{history[replace?'replaceState':'pushState'](null,'',hash)}catch{}
     setRoute(next)
-    if(anchor)requestAnimationFrame(()=>document.getElementById(anchor)?.scrollIntoView({behavior:'instant'}))
+    if(anchor)scrollToSection(anchor,true)
     else if(!replace||changes.scheme&&next.sku)window.scrollTo({top:0,behavior:'instant'})
   }
-  const choose=sku=>go({sku,planId:null})
-  const close=id=>go({sku:null,planId:null},false,id)
-  const shop=filter=>{shopRef.current?.(filter);close('shop')}
+  function choose(sku,room,from){
+    origin.current=from
+    go({scheme:1,sku,room,planId:null})
+  }
+  const close=(id=origin.current)=>go({sku:null,room:null,planId:null},false,id)
+  function shop(room){
+    go({sku:null,room:null,planId:null})
+    actions.current.shop(room)
+  }
+  function jump(id){
+    if(id==='compare'){
+      go({sku:null,room:null,planId:null})
+      actions.current.compare([sku])
+    }else close(id)
+  }
   useEffect(()=>{
-   const open=e=>choose(e.detail)
-   const back=()=>{if(!location.hash||location.hash.startsWith('#plan-'))setRoute(read());else if(sku)setRoute(v=>({...v,sku:null,planId:null}))}
-   addEventListener('merach-plan',open);addEventListener('popstate',back)
-   return()=>{removeEventListener('merach-plan',open);removeEventListener('popstate',back)}
-  })
+   const back=()=>setRoute(read())
+   addEventListener('popstate',back)
+   return()=>removeEventListener('popstate',back)
+  },[])
   useLayoutEffect(()=>{
     document.documentElement.lang=zh?'zh-CN':'en'
-    document.title=sku?t('家庭健身空间规划','Room planner')+' | MERACH':t('小空间家庭健身器材','Home gym for small spaces')+' | MERACH'
+    document.title=sku?sku+' · '+t('家庭健身空间规划','Room planner')+' | MERACH':t('小空间家庭健身器材','Home gym for small spaces')+' | MERACH'
   },[zh,sku])
-  const Campaign=zh?hosts.zh:hosts.en
-  return <Context.Provider value={{...route,t,go,choose,close,shopRef,empty,setEmpty}}>
+  return <Context.Provider value={{...route,t,go,choose,close,empty,setEmpty}}>
    <div className={'pl-shell '+(sku?'has-studio':'on-site')}>
-    <Bar/>
     <div hidden={Boolean(sku)} className="pl-campaign" onClick={e=>{
      const a=e.target.closest('a[href^="#"]')
      if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
      const node=document.getElementById(a.hash.slice(1))
-     if(node){e.preventDefault();node.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
-    }}><Campaign/></div>
-    {sku&&<main className="pl-full"><WizardHeader/>{scheme===1?
-     <Original sku={sku} zh={zh} products={zh?catalog.zh:catalog.en} onShop={shop} onJump={close} onSkuChange={sku=>go({sku},true)}/>:
-     planId?<Editor p={PLANS.find(v=>v.id===planId)} cache={cache.current} cacheKey={key} key={key}/>:<ChoosePlan/>}</main>}
+     if(node){e.preventDefault();scrollToSection(node.id)}
+    }}><Campaign data={data} actions={actions}/></div>
+    {sku&&<><Bar/><main className="pl-full"><WizardHeader/>{scheme===1?
+     route.room==='apartment'?<ChooseRoom/>:
+     <Original sku={sku} initialRoom={route.room} zh={zh} products={data.products} onShop={shop} onJump={jump} onChange={(sku,room)=>go({sku,room},true)}/>:
+     planId?<Editor p={PLANS.find(v=>v.id===planId)} cache={cache.current} cacheKey={key} key={key}/>:<ChoosePlan/>}</main></>}
    </div>
   </Context.Provider>
  }
- return {App,Grid}
+ return {App}
 }

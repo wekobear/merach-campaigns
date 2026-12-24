@@ -3,7 +3,7 @@ import {architecture,softShadow,plans} from './house.js'
 import {furnish} from './furnish.js'
 import {createEquipment} from './equipment.js'
 import {createT12} from './treadmill.js'
-import {available,folded,widths,canPlace} from './layout.js'
+import {folded,widths,canPlace} from './layout.js'
 
 const vec=(...args)=>new T.Vector3(...args)
 const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
@@ -32,11 +32,12 @@ export function createScene(host,handlers){
    ground.position.set(.05,-.23,-.07)
    root.add(ground)
    scene.add(root);rooms[key]=root
-   for(const id of available[key]){
-    const model=id==='T12'?createT12():createEquipment(id),[w,d]=widths[id],shadow=softShadow(w*1.42,d*1.64,.53)
-    root.add(model.group,shadow)
-    models[key+id]={...model,shadow,id,key}
-   }
+ }
+ function ensureModel(key,id){
+   if(models[key+id])return
+   const model=id==='T12'?createT12():createEquipment(id),[w,d]=widths[id],shadow=softShadow(w*1.42,d*1.64,.53)
+   rooms[key].add(model.group,shadow)
+   models[key+id]={...model,shadow,id,key}
  }
  const floor=new T.Mesh(new T.PlaneGeometry(50,50),new T.ShadowMaterial({color:0x563b27,opacity:.105}))
  floor.rotation.x=-Math.PI/2;floor.position.y=-.226;floor.receiveShadow=true;scene.add(floor)
@@ -91,7 +92,7 @@ export function createScene(host,handlers){
  function positionItems(){
   for(const {key,id,group,setStored,shadow} of Object.values(models)){
    const active=key===settings.room
-   const visible=Object.hasOwn(settings.layout[key],id)&&(key!=='living'||id!=='W50'||active)
+   const visible=(active||settings.room==='all')&&Object.hasOwn(settings.layout[key],id)
    group.visible=shadow.visible=visible
    if(!visible)continue
    const start=settings.layout[key][id],end=folded[key][id]
@@ -123,7 +124,7 @@ export function createScene(host,handlers){
      const point=group.getWorldPosition(vec())
      const t=settings.variant==='storage'&&settings.product!==id?0:mode
      point.y+=lerp(id==='T12'?.93:id==='R28'?.43:id==='P14'?.67:.16,id==='T12'?1.1:id==='R28'?.9:.23,t)
-     if(id==='W50' && (settings.variant!=='storage'||settings.product===id)){
+     if(id==='W50' && zone!=='corner' && (settings.variant!=='storage'||settings.product===id)){
        // Move the caption to the lip of the opening as the pad disappears.
        const hide=smooth(clamp((mode-.6)/.4,0,1))
        point.y=lerp(point.y,.12,hide)
@@ -165,6 +166,7 @@ export function createScene(host,handlers){
    renderer.render(scene,cam)
    movePins()
    canvas.dataset.ready='true'
+   canvas.dataset.visible=Object.values(models).filter(m=>m.group.visible).map(m=>m.key+'-'+m.id).join(' ')
    canvas.dataset.motion=transition||modeTween?'running':'idle'
    if(transition||modeTween)request()
  }
@@ -249,6 +251,9 @@ export function createScene(host,handlers){
  return {
    update(next){
      old=settings;settings=next
+     for(const key of next.room==='all'?Object.keys(rooms):[next.room]){
+       for(const id of Object.keys(next.layout[key]))ensureModel(key,id)
+     }
      if(next.edit&&(!old?.edit||old.room!==next.room||old.product!==next.product||Object.keys(next.layout[next.room]).some(id=>{
       const before=old.layout[next.room][id],after=next.layout[next.room][id]
       return id===next.product?before[2]!==after[2]:before!==after

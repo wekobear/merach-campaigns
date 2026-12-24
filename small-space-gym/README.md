@@ -1,28 +1,51 @@
-# MERACH 小空间家庭健身 · 双方案试用
+# MERACH 小空间家庭健身 · 按房间选购
 
-双击 [单文件 HTML](MERACH-Small-Space-3D.html)，或在本机打开 [方案 1](http://127.0.0.1:4267/?scheme=1&lang=zh) 和 [方案 2](http://127.0.0.1:4267/?scheme=2&lang=zh)。默认显示方案 2 中文版。导航上方可以切换方案与语言。滚到「选一件器材」或点击「开始空间规划」，选择 W50、T12、R28 或 P14。商品卡上的「放进空间试试」和支持该型号的问答推荐也可直接进入。
+双击 [MERACH-Small-Space-3D.html](MERACH-Small-Space-3D.html) 即可离线打开英文版。页头可切换中文。商品详情链接需要联网，3D 试摆需要 WebGL 2。当前交付为本地原型。
 
-| 操作 | 可以看到什么 |
-|---|---|
-| [方案 1](review/tour202.png) | 从选中型号所在的房间开始，全屋漫游、收纳演示和自由摆放是该方案的三个模式。 |
-| [方案 2 选户型](review/us202.png) | 开间、一室一厅、两室一厅或双车位车库，可选带家具或空房。已选器材会自动放入。 |
-| [布置空间](review/studio202.png) | 从右侧器材或家具库拖入物品。也可以点击添加，系统会查找可用位置。手机上从底部向上拖入，横滑可以浏览更多。 |
-| [W50 床下收纳](review/underbed.png) · [手机](review/underbed-mobile.png) | 在方案 2 中，把 W50 拖到双人床上方松开，或点「收至床下」。点「取出」会优先放回原位，也可以拖动床上的 W50 标签。仅示例床与 W50 支持此重叠，实际使用前请核对床底净高和床脚间距。 |
-| [近景](review/focus202.png) | 选中物品后点击「近景」看透视效果，再按一次恢复。拖动空地旋转 3D 视角，切到 2D 后拖动空地平移。 |
-| [移动物品](review/touch-placement.png) | 直接拖动物品或按方向键每次移动 5 cm。R 旋转，Delete 移除，⌘Z 或 Ctrl+Z 撤销。切换中英文保留布局。 |
+## 验收路径
 
-原活动页保留选品问答、商品筛选、参数表、组合、案例和常见问题。已移除问答中的实时占地预览、测量工具和同尺度占地图。原始下载文件未改动。
+1. **Explore by Room** 进入四张房间卡。选择 Bedroom，点图中走步机热点直达 W50 商品卡，或点 **Shop This Room** 查看 W50 和 P14。**View all** 同时清空商品筛选，保留场景选择。首页 **Shop compact equipment** 和页尾 **Shop all compact equipment** 都打开完整目录。
+2. **Try in my space** 从商品或问答结果进入 Home tour。选卧室的 P14 会看到床边的训练凳，切到全屋仍保留这台器材的位置。Workout corner 对应 Gym corner。选过 Apartment 后试摆会先询问具体房间。未选场景时沿用型号默认位置。
+3. 在 **Home tour** 拖动旋转，切换 Workout / Stored 和 in / cm。**Storage** 允许拖动滑杆查看收起过程。**Placement** 可移动、旋转、撤销和复位。**Compare** 把当前型号带到对比表。关闭试摆返回原商品或问答。
+4. **Find your fit in three steps** 依次填写目标、收纳与房间。第三步预选已选房间，可改选。步行、床下、卧室会得到 W50、T12 和 W50 + P14。已有目标时可点 **Skip to equipment**。
+5. 完整目录按收纳方式及运动方式交叉筛选。手机使用两个下拉菜单。对比表默认显示 12 行，选满 3 款后其他选项停用，**Reset** 恢复全部。手机表格可横滑，首列固定。
+6. 四个搭配均链接到单件商品。公寓指南含三类声源和六个问题，FAQ 含五个问题。黑色收尾区的 **Start the finder** 开始新一轮问答。
 
-## 取材和限制
+### 选用原有户型编辑器
 
-- [Technogym Room Planner](https://www.technogym.com/en-US/room-planner/) 的[户型入口](review/technogym-start.png)与[器材配置](review/technogym-bike.png)用于交互参考。相关[家居网站和 GitHub 调研](research/MERACH-空间导购竞品调研.html)保留在本目录的 research/ 下。
-- [Blueprint3D](https://github.com/furnishup/blueprint3d/tree/cac8b62c1a3839e929334bdc125bf8a74866be9e) 的旋转角点与房间判断移植到 src/geometry.js，并加入物体间的分离轴检测。来源与 MIT 许可在 [licenses](licenses/blueprint3d-MIT.txt)。渲染采用 [Three.js](https://github.com/mrdoob/three.js)，图标采用 [Lucide](https://github.com/lucide-icons/lucide)，木地板采用 Poly Haven 的 [Wood Floor](https://polyhaven.com/a/wood_floor) 材质。许可说明已随 HTML 保留。
-- 户型与家具为示例，墙体、厨房、卫浴为固定部分。W50、T12、R28 按原页面标注尺寸制作，P14 缺原始尺寸，仅为视觉示意。摆放判断只覆盖平面占地，不包含运动净空、配送、门扇开启与实际安装适配。收纳动作需以商品说明为准。
-- 仅在当前打开的页面中暂存试摆结果，刷新会重置。编辑器需要 WebGL 2，商品详情外链需要联网。当前为未发布的本地原型。
-- 已在 Ego Lite 检查桌面与手机模拟视口、触控拖动、2D 与 3D、双语、换方案、撤销重做、旧入口移除、问答结果与原商品选择、单文件加载。未在手机真机验收。
+进入试摆后，可从顶部切换至 **Room planner**。选择开间、一室一厅、两室一厅或双车位车库，以及带家具或空房。点击或拖入器材、家具，拖动空地旋转 3D 视角，切换到 2D 可平移。拖动 W50 至示例床上方可模拟床下收纳，也可选中后使用 Under bed / Retrieve。方向键移动 5 cm，R 旋转，Delete 移除，⌘Z 或 Ctrl+Z 撤销。
 
-## 维护
+本机预览启动后，可直接打开[英文活动页](http://127.0.0.1:4267/)、[中文活动页](http://127.0.0.1:4267/?lang=zh)、[卧室 P14](http://127.0.0.1:4267/?sku=P14&room=bedroom) 或[原有户型编辑器](http://127.0.0.1:4267/?scheme=2&sku=W50&layout=studio)。刷新后问答、筛选和自定义摆位会重置。
 
-在 small-space-gym 目录执行 npm ci、npm run build、npm test、npm start。默认输入为 _source/MERACH-Small-Space.html（原始下载文件的逐字节副本），也可以执行 node build.mjs "/path/to/MERACH-Small-Space.html" 覆盖。适配器针对当前编译版本精确匹配。测试覆盖四户型、四型号、两种家具设置共 32 种组合及碰撞、语言入口和离线资源检查。服务只监听 127.0.0.1 的 4267 端口。
+## 内容与设计依据
 
-src/App.jsx 管理步骤、选择和拖放编辑。src/plans.js 与 src/DrawPlan.jsx 提供户型及缩略图。src/studio.js、src/building.js、src/interiors.js 负责方案 2 场景和家具。src/Space.jsx 与 src/scene.js 保留方案 1 的互动。器材模型位于 src/equipment.js 和 src/treadmill.js。
+- 构建时从 [_source/MERACH-Small-Space.html](_source/MERACH-Small-Space.html) 提取原站 React、MERACH 组件、图片、双语目录和问答。源文件保持不变。Walk, Run & Ride 有 W50、T12、S15、E27、E32、S19、S26，Row, Strengthen & Step 有 R28、P14、AB、STEP、Q1S。方案中写到的 2398 在原始 12 款中没有对应记录，未新增或替换。
+- 仅 W50、T12、R28、P14 有原图、参考价格和 3D 模型。P14 完整尺寸缺失，模型只作形态示意。W50 收纳不折叠。原始价格、库存和商品外链状态须以上线前商店核实结果为准。
+- 场景图和热点按可辨识器材类型作导购示意。公寓中的 S26 仅为占地参考，推荐商品是 S15 与 Q1S。面积只计算机身长宽。试摆无法验证实际门宽、床下障碍、配送路径、运动净空或楼板传振。
+- 页面在 4px 网格上按相邻模块的实际净距排版。主章节采用 MERACH 首页方案 3 的参考值，较小三档为本页按内容层级取值。按钮圆角 6px，触控区域至少 44 × 44px。
+
+| 视口宽度 | 标题至内容 / 场景展开 | 首屏至选房 / 商品分组 | 关联模块 | 主章节 |
+|---|---:|---:|---:|---:|
+| 1920 | 40 | 64 | 96 | 160 |
+| 1440 | 32 | 48 | 80 | 120 |
+| 390 / 375 | 16 | 32 | 48 | 100 |
+
+## 开发与自动验收
+
+在本目录执行以下命令。已安装匹配版本的 Chromium 时可跳过浏览器安装。
+
+```sh
+npm ci
+npx playwright install chromium
+node build.mjs
+node check.mjs
+```
+
+- `node build.mjs` 重新生成单文件 HTML。可传入同一编译版本的原始 HTML 路径。构建前会核对宿主声明，写入前检查最终脚本语法。原图和依赖已内嵌。
+- `node check.mjs` 覆盖原始双语商品数据、12 种房间与型号组合、32 种户型与器材配置、碰撞和 W50 床下收纳。随后由 `check-browser.mjs` 用临时回环端口运行 Playwright，检查 1920、1440、390、375 的交互、布局、图片及控制台，同时检查离线打开。测试结束关闭浏览器和临时服务。报告及截图写入 `/tmp/small-space-gym-v2/verify/`。手机为触控模拟，外链只检查目标地址。
+- `npm start` 手动预览，默认只监听 127.0.0.1:4267。自动验收无需预先启动。
+- `src/Campaign.jsx` 与 `src/guidance.js` 管理导购、房间、筛选和推荐。 `src/App.jsx` 管理路由与户型编辑器。 `src/Space.jsx`、`src/layout.js`、`src/scene.js` 管理 Home tour、收纳和摆放。器材模型位于 `src/equipment.js` 和 `src/treadmill.js`。 `review/` 保留旧版截图和调研参考图。
+
+## 取材与许可
+
+[Technogym Room Planner](https://www.technogym.com/en-US/room-planner/) 的[户型入口](review/technogym-start.png)与[器材配置](review/technogym-bike.png)为原编辑器交互参考。[调研资料](research/MERACH-空间导购竞品调研.html)保留在 research/ 下。[Blueprint3D](https://github.com/furnishup/blueprint3d/tree/cac8b62c1a3839e929334bdc125bf8a74866be9e) 的旋转角点与房间判断移植到 src/geometry.js，并加入物体间的分离轴检测。来源与 MIT 许可在 [licenses](licenses/blueprint3d-MIT.txt)。渲染采用 [Three.js](https://github.com/mrdoob/three.js)，图标采用 [Lucide](https://github.com/lucide-icons/lucide)，木地板采用 Poly Haven 的 [Wood Floor](https://polyhaven.com/a/wood_floor) 材质。许可说明已随 HTML 保留。

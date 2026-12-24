@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {Box3, Vector3} from 'three'
 import {createEquipment} from './src/equipment.js'
-import {home,turn,canPlace} from './src/layout.js'
+import {home,turn,canPlace,roomLayout,overview,stations,folded} from './src/layout.js'
 import {GEAR,PLANS,initialItems,valid,obj,snapUnderBed,underBed} from './src/plans.js'
 import {canFit,corners} from './src/geometry.js'
 import {readFileSync} from 'node:fs'
@@ -94,22 +94,34 @@ console.log('W50 storage, leg clearance, collision and release passed in all bed
 const body=readFileSync(new URL('./MERACH-Small-Space-3D.html',import.meta.url),'utf8')
 assert(body.includes('id="root"'))
 const js=body.split('<script type="module">')[1].split('</script>')[0]
-new Function(js) // Parse only. Browser interactions are tested separately.
-assert(js.includes('MerachStudio.makeApp(l,P,offlineAsset,{en:_r,zh:Jr},{en:Jn,zh:Cr})'))
+new Function(js)
+const source=readFileSync(new URL('./_source/MERACH-Small-Space.html',import.meta.url),'utf8')
+for(const [start,end] of [['Jn=[{id:','],Yn='],['Cr=[{id:','],wr=']]){
+ const i=source.indexOf(start),j=source.indexOf(end,i)
+ assert(i>0 && j>i && js.includes(source.slice(i,j+1)),'Original product catalog must be preserved: '+start)
+}
+assert(js.includes('MerachStudio.makeApp(l,{Button:P,Header:Fn,Footer:Rn,Collapse:Sn},offlineAsset'))
 assert(js.includes('(StudioApp,{})'))
 const studioStart=js.indexOf('var MerachStudio=')
 assert(studioStart>0,'missing bundled studio')
-for(const [host,lang,cta] of [['_r','en','Try in my space'],['Jr','zh','放进空间试试']]){
- const start=js.lastIndexOf('function '+host+'(',studioStart)
- assert(start>=0,lang+' campaign missing')
- const campaign=js.slice(start,js.indexOf('function ',start+10))
- assert.equal(campaign.split('(PlannerGrid,{onShop:').length-1,1,lang+' planner mount')
- assert(js.includes('"data-lang":"'+lang+'"')&&js.includes(cta),lang+' language switch and CTA')
+for(const str of ['Shop This Room','Explore by Room','Try in my space','放进空间试试','View all','Shop all compact equipment'])assert(js.includes(str),str)
+for(const room of ['bedroom','living','corner']){
+  for(const model of GEAR){
+    const poses=roomLayout(room,model)
+    assert.deepEqual(poses[model],stations[room][model])
+    assert(canPlace(room,model,poses[model],poses),room+' '+model)
+    assert(folded[room][model].every(Number.isFinite))
+    const {anchors,layout}=overview(room,model)
+    assert.equal(anchors[room],model)
+    assert.equal(new Set(Object.values(anchors)).size,3)
+    for(const [key,id] of Object.entries(anchors))assert(canPlace(key,id,layout[key][id],layout[key]))
+  }
 }
+console.log('All 12 room and equipment pairings have valid starting positions and storage poses.')
 for(const id of ['room-choice','room-modes','measure','ss-preview-heading']){
  assert(!js.includes('`'+id+'`')&&!js.includes('"'+id+'"')&&!js.includes('#'+id),'legacy '+id)
 }
-assert(!/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=|@import\s*["'(]/i.test(body),'external script or stylesheet')
+assert(!/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=(?!["']data:image\/)|@import\s*["'(]/i.test(body),'external script or stylesheet')
 assert(!/\bimport\s*\(|\bfrom\s*["'](?:three|lucide|\.\/)/.test(js),'unbundled import')
 const files=JSON.parse(js.split('const embeddedFiles=')[1].split(';const offlineAsset=')[0])
 for(const key of ['logo/logo-en.svg','scene-walk-strength.png',...GEAR.map(id=>'small-space/'+id.toLowerCase()+'.jpg')]){
@@ -117,4 +129,6 @@ for(const key of ['logo/logo-en.svg','scene-walk-strength.png',...GEAR.map(id=>'
 }
 assert(js.slice(studioStart).includes('data:image/jpeg;base64,'),'floor texture')
 assert(body.includes('Copyright (c) 2015 FurnishUp Inc.'))
-console.log('Both campaign mounts, legacy module removal and inline assets verified.')
+console.log('Campaign mount, legacy module removal and inline assets verified.')
+const {checkBrowser}=await import('./check-browser.mjs')
+await checkBrowser(body)

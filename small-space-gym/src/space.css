@@ -4,20 +4,20 @@
 .room-lab button:disabled{cursor:default;opacity:.38}
 .room-lab svg{flex:none;display:block}
 .room-lab h2,.room-lab h3,.room-lab h4,.room-lab p{margin:0}
-.sp-head,.sp-heading,.sp-meta,.sp-meta button,.sp-variants,.sp-variants button,.sp-rooms,.sp-rooms button,.sp-switch,.sp-tools,.sp-tool,.sp-back,.sp-cta,.sp-current,.sp-foot,.sp-foot button,.sp-panel-top,.sp-slider,.sp-play,.sp-edittools,.sp-place,.sp-where{display:flex;align-items:center}
+.sp-head,.sp-heading,.sp-meta,.sp-meta button,.sp-variants,.sp-variants button,.sp-rooms,.sp-rooms button,.sp-switch,.sp-tools,.sp-tool,.sp-back,.sp-cta,.sp-current,.sp-foot,.sp-foot button,.sp-panel-top,.sp-slider,.sp-play,.sp-edittools,.sp-place{display:flex;align-items:center}
 .sp-head,.sp-heading,.sp-foot,.sp-panel-top,.sp-edittools{justify-content:space-between}
 .sp-head{padding:9px 0;border-bottom:1px solid var(--edge);gap:10px}
 .sp-variants{gap:6px}
 .sp-variants button{min-height:39px;gap:9px;font-size:14px;font-weight:520;padding:5px 16px;color:#525759;background:#f3f4f4}
 .sp-variants button:hover,.sp-rooms button:hover,.sp-tool:hover:not(:disabled){background:#e3e6e6}
-.sp-variants button[aria-pressed=true],.sp-rooms button[aria-pressed=true],.sp-switch button[aria-pressed=true],.sp-where button[aria-pressed=true]{background:#17191a;color:white}
+.sp-variants button[aria-pressed=true],.sp-rooms button[aria-pressed=true],.sp-switch button[aria-pressed=true]{background:#17191a;color:white}
 .sp-meta{gap:20px}
 .sp-meta button,.sp-foot button,.sp-play,.sp-back{gap:7px;min-height:36px;font-weight:550}
 .sp-meta button:hover,.sp-foot button:hover,.sp-play:hover{color:#007cab}
 .sp-heading{padding:10px 0;gap:14px}
 .room-lab h2{font-size:clamp(22px,2vw,32px);font-weight:630;letter-spacing:-.045em;line-height:1.17}
-.sp-rooms,.sp-switch,.sp-tools,.sp-where,.sp-zoom{gap:2px;padding:4px;background:#f1f2f1;border-radius:7px}
-.sp-rooms button,.sp-switch button,.sp-where button{justify-content:center;gap:7px;min-height:35px;min-width:70px;padding:4px 15px;font-size:14px;font-weight:540;white-space:nowrap}
+.sp-rooms,.sp-switch,.sp-tools,.sp-zoom{gap:2px;padding:4px;background:#f1f2f1;border-radius:7px}
+.sp-rooms button,.sp-switch button{justify-content:center;gap:7px;min-height:35px;min-width:70px;padding:4px 15px;font-size:14px;font-weight:540;white-space:nowrap}
 .sp-layout{border-radius:8px;overflow:hidden;display:grid;isolation:isolate;grid-template-columns:minmax(0,1fr) clamp(340px,31%,440px);background:#f7f7f5}
 .is-all .sp-layout{grid-template-columns:minmax(0,1fr)}
 .sp-world{position:relative;min-height:var(--studio);min-width:0;isolation:isolate;background:radial-gradient(ellipse at 49% 42%,#faf9f5 0,#f3f2ec 60%,#e8e6de 100%);overflow:hidden}
@@ -29,7 +29,7 @@
 .sp-float{position:absolute;inset:18px 18px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px;z-index:3}
 .sp-float>*{pointer-events:auto}
 .sp-world .sp-switch,.sp-tools,.sp-zoom,.sp-back,.sp-number{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border:1px solid #0000000d}
-.sp-switch button,.sp-where button{min-width:56px;font-size:13px;min-height:32px;padding:4px 12px}
+.sp-switch button{min-width:56px;font-size:13px;min-height:32px;padding:4px 12px}
 .sp-back,.sp-number{padding:0 15px;font-size:13px;line-height:40px;border-radius:5px;font-weight:570}
 .sp-tool{height:33px;min-width:34px;justify-content:center;padding:0 8px;gap:6px;font-size:13px;white-space:nowrap;font-weight:540}
 .sp-tools{margin-left:auto}
@@ -84,9 +84,6 @@
 .view-place .sp-current img{display:none}
 .sp-place{justify-content:center;gap:9px;min-height:43px;background:#e3f7ff;color:#00597e;font-size:14px;font-weight:580}
 .sp-place:hover{background:#bfeeff}
-.sp-where{padding:3px}
-.sp-where button{flex:1}
-.sp-where button[aria-pressed=true]{color:#131617;background:white}
 .sp-editor{display:grid;gap:18px}
 .sp-edittools{gap:6px}
 .sp-edittools button,.sp-dpad button{min-height:44px;background:#ebeff0;flex:1}
@@ -120,7 +117,6 @@
  .room-lab .sp-options img{height:32px;width:43px}
  .sp-options button{padding:5px 4px;gap:2px}
  .room-lab .sp-place,.room-lab .sp-cta button{min-height:38px;padding:7px 9px}
- .sp-where button{min-height:30px}
  .sp-editor{gap:12px}
 }
 @media(min-width:851px) and (max-height:780px){
@@ -190,3 +186,65 @@
  .sp-fallback span{padding:6px;font-size:11px}
 }
 @media(max-width:380px){.sp-meta button svg{display:none}.sp-meta button{font-size:11px}.sp-variants button{padding:4px 5px;gap:3px;font-size:11px}.sp-rooms button{font-size:11px}.sp-tools .sp-tool:first-child svg{display:none}.sp-info dl div{font-size:12px;gap:5px}}
+
+/* Every model can be previewed in a specific apartment room. */
+.choose-position {text-align:center;padding-block:32px}
+.choose-position>img {margin:auto;width:120px;height:96px;object-fit:contain}
+.choose-position h1 {margin:16px auto 8px;font-size:clamp(24px,3vw,40px);font-weight:600;line-height:1.2;letter-spacing:-.04em}
+.choose-position p {font-size:16px;color:var(--sub)}
+.choose-position>div {display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:32px auto;max-width:1120px}
+.choose-position button {display:block;text-align:left;border-radius:8px;cursor:pointer}
+.choose-position button img {display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.choose-position button span {display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:12px;font-size:20px;font-weight:600}
+.choose-position button:hover img {outline:2px solid #14c3ff}
+.has-studio :is(button,a),.sp-slider input {min-width:44px;min-height:44px}
+.pl-shell.has-studio {--bar:52px}
+.has-studio .pl-bar button {border-radius:6px}
+.has-studio .pl-lang {gap:4px}
+.has-studio .sp-tool,.has-studio .pl-tool {min-width:44px;min-height:44px}
+.has-studio .sp-edittools button {min-width:0}
+.has-studio .sp-pin {justify-content:end}
+.has-studio .sp-info,.has-studio .sp-panel {gap:12px}
+.has-studio .sp-foot {padding-top:12px}
+.has-studio .sp-slider {gap:8px}
+@media(max-width:650px) {
+  .has-studio .pl-schemes button span:first-child {display:none}
+  .has-studio .pl-schemes button span:last-child {display:inline}
+  .has-studio .pl-schemes button {font-size:12px;padding-inline:8px}
+  .has-studio .sp-canvas {top:52px}
+  .has-studio .sp-rooms button {font-size:12px}
+  .has-studio .sp-float .sp-tool {padding:0 4px}
+  .has-studio .sp-variants button {font-size:12px;padding-inline:4px}
+  .has-studio .sp-meta button {font-size:12px}
+  .has-studio .sp-meta button svg {display:none}
+  .has-studio .sp-tools {gap:0}
+  .has-studio .sp-number {padding-inline:8px;white-space:nowrap}
+  .has-studio .sp-switch button {padding:4px}
+  .has-studio .sp-hint {font-size:12px}
+  .has-studio .sp-foot {font-size:12px}
+  .has-studio .sp-world {scroll-margin-top:56px}
+  .choose-position {padding-block:24px}
+  .choose-position>div {grid-template-columns:1fr;gap:12px;margin-top:24px}
+  .choose-position button {display:flex;align-items:center;gap:16px;background:#f5f5f5;padding-right:16px}
+  .choose-position button img {width:108px;aspect-ratio:1.28}
+  .choose-position button span {margin-top:0;flex:1;font-size:16px}
+  .has-studio .pl-tb {padding-inline:8px}
+  .has-studio .pl-tb .pl-seg {padding:0;gap:0}
+  .has-studio .pl-tb .pl-seg button {padding-inline:4px}
+  .has-studio .pl-location {min-width:0}
+  .has-studio .pl-location strong {font-size:12px}
+  .has-studio .pl-selected {gap:4px}
+  .has-studio .pl-edit {gap:0}
+  .has-studio .pl-selected-name span {white-space:normal}
+  .has-studio .pl-selected-name {overflow:hidden}
+  .has-studio .pl-libtabs {height:48px}
+}
+@media(max-width:360px){
+  .has-studio .sp-head {flex-wrap:wrap}
+  .has-studio .sp-switch button {font-size:11px;padding-inline:2px}
+  .has-studio .sp-back {padding:0 4px}
+  .has-studio .sp-rooms button {font-size:11px}
+  .has-studio .pl-tb {flex-wrap:wrap}
+}
+.has-studio .pl-wiz>.pl-tool {min-width:44px}
+.has-studio .sp-cta>button {min-height:44px}
