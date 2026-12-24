@@ -131,4 +131,4 @@ assert(js.slice(studioStart).includes('data:image/jpeg;base64,'),'floor texture'
 assert(body.includes('Copyright (c) 2015 FurnishUp Inc.'))
 console.log('Campaign mount, legacy module removal and inline assets verified.')
 const {checkBrowser}=await import('./check-browser.mjs')
-await checkBrowser(body)
+await checkBrowser(body,process.argv[2])

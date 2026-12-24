@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {placeLabels} from './labels.js'
 import {architecture,softShadow,plans} from './house.js'
 import {furnish} from './furnish.js'
 import {createEquipment} from './equipment.js'
@@ -114,12 +115,12 @@ export function createScene(host,handlers){
   outline.visible=grid.visible=mask.visible=settings.edit
  }
  function movePins(){
-   const {room}=settings
+   const {room}=settings,projected=[]
    host.querySelectorAll('[data-pin]').forEach(el=>{
      const key=el.dataset.pin
      const isRoom=key in plans
      const model=models[isRoom?key+settings.anchors[key]:room+key]
-     if(!model)return
+     if(!model?.group.visible||!rooms[model.key].visible){el.style.visibility='hidden';return}
      const {group,key:zone,id}=model
      const point=group.getWorldPosition(vec())
      const t=settings.variant==='storage'&&settings.product!==id?0:mode
@@ -132,11 +133,9 @@ export function createScene(host,handlers){
        else point.z=lerp(point.z,-1.4,hide)
      }
      point.project(cam)
-     const x=clamp((point.x+1)*width/2,el.offsetWidth/2+4,width-el.offsetWidth/2-4)
-     const y=clamp((1-point.y)*height/2,el.offsetHeight+13,height-15)
-     el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-100%)'
-     el.style.visibility=group.visible&&rooms[zone].visible?'visible':'hidden'
+     projected.push({el,x:(point.x+1)*width/2,y:(1-point.y)*height/2})
    })
+   placeLabels(canvas,projected,host.parentNode.querySelectorAll('.sp-float > *, .sp-zoom, .sp-slider, .sp-hint'))
  }
  function render(now){
    frame=0
@@ -247,6 +246,7 @@ export function createScene(host,handlers){
  }
  const events={pointerdown:down,pointermove:move,pointerup:up,pointercancel:up,lostpointercapture:up,webglcontextlost:e=>{e.preventDefault();handlers.failed()}}
  Object.entries(events).forEach(([name,fn])=>canvas.addEventListener(name,fn))
+ document.fonts.ready.then(request)
  const observer=new ResizeObserver(resize);observer.observe(host);resize()
  return {
    update(next){

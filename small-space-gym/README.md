@@ -43,6 +43,7 @@ node check.mjs
 
 - `node build.mjs` 重新生成单文件 HTML。可传入同一编译版本的原始 HTML 路径。构建前会核对宿主声明，写入前检查最终脚本语法。原图和依赖已内嵌。
 - `node check.mjs` 覆盖原始双语商品数据、12 种房间与型号组合、32 种户型与器材配置、碰撞和 W50 床下收纳。随后由 `check-browser.mjs` 用临时回环端口运行 Playwright，检查 1920、1440、390、375 的交互、布局、图片及控制台，同时检查离线打开。测试结束关闭浏览器和临时服务。报告及截图写入 `/tmp/small-space-gym-v2/verify/`。手机为触控模拟，外链只检查目标地址。
+- 复测已经运行的本地预览可用 `node check.mjs <预览页完整 URL>`。先校验 HTML 与本地构建一致，再测试该地址。不会启动或关闭预览服务，报告和截图写入 `/tmp/small-space-gym-v2/fixes/`。两种运行方式均检查实际渲染字体、整数行高、文字对比度、拖动前后的标牌命中及户型编辑器的收纳标签。
 - `npm start` 手动预览，默认只监听 127.0.0.1:4267。自动验收无需预先启动。
 - `src/Campaign.jsx` 与 `src/guidance.js` 管理导购、房间、筛选和推荐。 `src/App.jsx` 管理路由与户型编辑器。 `src/Space.jsx`、`src/layout.js`、`src/scene.js` 管理 Home tour、收纳和摆放。器材模型位于 `src/equipment.js` 和 `src/treadmill.js`。 `review/` 保留旧版截图和调研参考图。
 

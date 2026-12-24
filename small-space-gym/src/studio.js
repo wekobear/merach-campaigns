@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {placeLabels} from './labels.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {building,shade} from './building.js'
 import {makeInterior} from './interiors.js'
@@ -85,14 +86,15 @@ export function createStudio(canvas,p,api){
   shell.setAngle(az,flat)
   ring.visible=!close&&!!(ghost||items.some(it=>it.id===sel))
   // Keep a grab handle on the bed even when it completely occludes the pad.
-  for(const marker of canvas.parentNode.querySelectorAll('[data-pad]')){
-   const item=items.find(it=>it.id===marker.dataset.pad)
+  const projected=[]
+  for(const el of canvas.parentNode.querySelectorAll('[data-pad]')){
+   const item=items.find(it=>it.id===el.dataset.pad)
    if(!item)continue
    const at=vec(item.x,.70,item.z).project(camera)
-   marker.style.left=(1+at.x)*width/2+'px'
-   marker.style.top=(1-at.y)*height/2+'px'
-   marker.style.visibility=ghost?.id===item.id||Math.abs(at.z)>1?'hidden':'visible'
+   if(ghost?.id===item.id||Math.abs(at.z)>1){el.style.visibility='hidden';continue}
+   projected.push({el,x:(1+at.x)*width/2,y:(1-at.y)*height/2})
   }
+  if(projected.length)placeLabels(canvas,projected,canvas.parentNode.querySelectorAll('.pl-zooms, .pl-orbit, .pl-hint, .pl-selected'))
   renderer.render(scene,camera)
   canvas.dataset.ready='true'
  }
@@ -191,6 +193,7 @@ export function createStudio(canvas,p,api){
  window.addEventListener('pointermove',move)
  window.addEventListener('pointerup',end)
  window.addEventListener('pointercancel',end)
+ document.fonts.ready.then(request)
  const observer=new ResizeObserver(resize);observer.observe(canvas);resize()
  function reset(){zoom=1;yaw=-.41;pitch=.76;focus=null;sync()}
  function icons(){

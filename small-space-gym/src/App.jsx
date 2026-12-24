@@ -144,7 +144,7 @@ export function makeApp(React,kit,asset,content){
   }
   function revert(){commit(initialItems(p,sku,empty),'primary');engine.current?.reset()}
   api.current={select,next,add,place,hint:setHint}
-  useLayoutEffect(()=>{cache[cacheKey]=doc;engine.current?.update(list,sel,flat)},[doc,flat])
+  useLayoutEffect(()=>{cache[cacheKey]=doc;engine.current?.update(list,sel,flat)},[doc,flat,zh])
   useEffect(()=>{
    const frame=requestAnimationFrame(()=>{
     try{

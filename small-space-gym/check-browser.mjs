@@ -4,8 +4,8 @@ import {once} from 'node:events'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {chromium} from 'playwright'
+import {typography,contrast,labelTargets,livingPins} from './check-ui.mjs'
 
-const directory='/tmp/small-space-gym-v2/verify'
 const viewports=[[1440,900],[390,844],[1920,1080],[375,812]]
 // Independent expectations from the source catalog and the room brief.
 const catalog=['W50','T12','S15','E27','E32','S19','S26','R28','P14','AB','STEP','Q1S']
@@ -19,7 +19,8 @@ const scenes={
 const byMethod={'Under bed':['W50'],'Fold upright':['T12','S15','R28'],Corner:['E27','S19','S26'],'Fold compact':['P14','AB','STEP'],'Under desk':['E32']}
 const byType={Walking:['W50','T12'],Cycling:['S15','E27','E32','S19','S26'],Rowing:['R28','Q1S'],Strength:['P14','AB','STEP']}
 
-export async function checkBrowser(html){
+export async function checkBrowser(html,previewURL){
+  const directory=previewURL?'/tmp/small-space-gym-v2/fixes':'/tmp/small-space-gym-v2/verify'
   const server=createServer((req,res)=>{
     if(req.url==='/favicon.ico')return res.writeHead(204).end()
     if(req.url!=='/')return res.writeHead(404).end()
@@ -29,15 +30,22 @@ export async function checkBrowser(html){
   const report={started:new Date().toISOString(),runs:[],passed:false}
   await mkdir(directory,{recursive:true})
   try{
-    server.listen(0,'127.0.0.1')
-    await once(server,'listening')
-    const url='http://127.0.0.1:'+server.address().port+'/'
+    if(previewURL){
+      const response=await fetch(previewURL)
+      assert.equal(response.status,200)
+      assert(await response.text()===html,'Preview differs from the local build')
+      report.preview=previewURL
+    }else{
+      server.listen(0,'127.0.0.1')
+      await once(server,'listening')
+    }
+    const url=previewURL||'http://127.0.0.1:'+server.address().port+'/'
     browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
     report.browser='Chromium '+browser.version()
     for(const [width,height] of viewports){
       const run={width,height,flows:[],errors:[],screenshots:[],checks:0}
       report.runs.push(run)
-      await verify(browser,url,run)
+      await verify(browser,url,run,directory)
       run.passed=true
       console.log(width+' × '+height+' passed ('+run.checks+' layout and interaction checkpoints)')
     }
@@ -72,11 +80,11 @@ export async function checkBrowser(html){
   }
 }
 
-async function verify(browser,url,run){
+async function verify(browser,url,run,directory){
   const {width,height,errors,flows,screenshots}=run
   const mobile=width<768
   const page=await browser.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile})
-  page.setDefaultTimeout(8000)
+  page.setDefaultTimeout(15000)
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
   page.on('requestfailed',r=>errors.push('Request failed '+r.url().slice(0,160)))
@@ -105,6 +113,11 @@ async function verify(browser,url,run){
       const bad=[]
       if(document.documentElement.scrollWidth>innerWidth)bad.push('document width '+document.documentElement.scrollWidth)
       for(const el of document.images)if(!el.complete||!el.naturalWidth)bad.push('image '+el.alt)
+      for(const el of document.querySelectorAll('.pl-shell *')){
+        if(![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())||!el.getClientRects().length)continue
+        const lh=getComputedStyle(el).lineHeight
+        if(!/^\d+px$/.test(lh))bad.push(el.textContent.slice(0,24)+' line height '+lh)
+      }
       for(const el of document.querySelectorAll('button,a,label,select,input[type=range]')){
         const rect=el.getBoundingClientRect()
         if(!rect.width||!rect.height||getComputedStyle(el).visibility==='hidden')continue
@@ -146,7 +159,8 @@ async function verify(browser,url,run){
     await audit('tour-'+room+'-'+id,true)
     if(id==='P14' && room==='bedroom'){
       await click('[data-room=all]')
-      await locate('.is-all canvas[data-visible~="bedroom-P14"]').waitFor()
+      await locate('.is-all canvas[data-visible~="bedroom-P14"][data-visible*="living-"][data-visible*="corner-"]').waitFor()
+      run.overviewPins=await labelTargets(page)
       await audit('whole-home',true)
       await click('[data-pin=bedroom]')
       await preview.locator('canvas[data-visible="bedroom-P14"]').waitFor()
@@ -185,6 +199,7 @@ async function verify(browser,url,run){
     assert.deepEqual(run.layout.steps,steps)
     assert.deepEqual(run.layout.gaps.map(([id])=>id),['rooms','fit','shop','compare','sets','apartment','faq','end'])
     assert.deepEqual(run.layout.gaps.map(([,size])=>size),[1,3,3,3,2,3,2,2].map(i=>steps[i]))
+    run.typography=await typography(page)
     await audit('hero',true)
     const buttons=locate('.gym-hero button')
     assert.equal(await buttons.count(),2)
@@ -236,6 +251,11 @@ async function verify(browser,url,run){
       assert.deepEqual(await ids(),picks)
       assert.equal(await text('[data-filter-room]'),name)
       await audit('shop-'+room,true)
+      if(room==='living'){
+        await tour('W50',room)
+        run.livingPins=await livingPins(page,mobile,audit)
+        await close('#product-W50')
+      }
       if(room==='living'||room==='corner'){
         const model=room==='living'?'T12':'R28'
         await tour(model,room)
@@ -267,6 +287,12 @@ async function verify(browser,url,run){
         await page.mouse.up()
         await page.waitForFunction(s=>document.querySelector('[data-pin=W50]').getAttribute('style')!==s,before)
         await click('[data-view=storage]')
+        if(!mobile){
+          await locate('.sp-play').hover()
+          await page.waitForTimeout(220)
+          run.storageHover=await contrast(locate('.sp-play'))
+          await audit('storage-hover',true)
+        }
         await press('.sp-slider','Stored')
         await locate('.sp-slider input').evaluate(el=>{if(el.value!=='100')throw Error('Storage state')})
         await audit('storage',true)
@@ -278,19 +304,35 @@ async function verify(browser,url,run){
         await audit('placement',true)
         await press('.sp-editor','Done')
         await click('[data-view=tour]')
-        if(width===375 || width===1440){
-          await click('[data-scheme="2"]')
-          await audit('floor-plans')
-          await click('[data-layout=studio]')
+        await click('[data-scheme="2"]')
+        run.finePrint=await contrast(locate('.pl-fine'))
+        run.disabledStep=await contrast(locate('.pl-wiz nav button:disabled:not([aria-current])'))
+        await locate('.pl-fine').scrollIntoViewIfNeeded()
+        await audit('floor-plans',true)
+        run.plans={}
+        for(const layout of mobile?['two','garage','one','studio']:['studio']){
+          await click('[data-layout='+layout+']')
           await locate('.pl-stage canvas[data-ready=true]').waitFor()
-          await audit('studio',true)
-          await press('.pl-edit','Under bed')
-          await locate('.pl-stashed').waitFor()
-          await press('.pl-edit','Retrieve')
-          await click('[data-scheme="1"]')
-          await locate('[data-location=bedroom] canvas[data-visible="bedroom-W50"]').waitFor()
-          flows.push('Optional Room planner, studio layout, W50 stored under bed and retrieved, return to Home tour')
+          const names=await locate('.pl-location strong, .pl-selected-name strong').evaluateAll(items=>items.map(el=>({
+            name:el.textContent,available:el.clientWidth,needed:el.scrollWidth,height:el.clientHeight
+          })))
+          assert.deepEqual(names.map(n=>n.name),[{two:'2 bedrooms',garage:'2-car garage',one:'1 bedroom',studio:'Studio'}[layout],'W50 NovaWalk TrekPad'])
+          assert(names.every(n=>n.needed<=n.available&&n.height>0&&n.height<=20),JSON.stringify(names))
+          run.plans[layout]=names
+          await audit(layout,true)
+          if(layout!=='studio')await click('.pl-location')
         }
+        await click('[data-view="2d"]')
+        await press('.pl-edit','Under bed')
+        await locate('.pl-stashed').waitFor()
+        run.underBed=await labelTargets(page,true)
+        await audit('stashed-2d',true)
+        await click('.pl-stashed')
+        await press('.pl-edit','Retrieve')
+        await locate('.pl-stashed').waitFor({state:'detached'})
+        await click('[data-scheme="1"]')
+        await locate('[data-location=bedroom] canvas[data-visible="bedroom-W50"]').waitFor()
+        flows.push('Embedded Inter, integer line heights, pin hit targets before and after dragging, contrast, planner labels and W50 under-bed retrieval')
         await press('.sp-cta','Compare')
         await landed('#compare')
         await checkRows(1)
@@ -366,6 +408,7 @@ async function verify(browser,url,run){
     for(const id of ['W50','P14','R28'])await click('#compare [value='+id+']')
     await checkRows(3)
     assert.equal(await locate('#compare input:disabled').count(),9)
+    run.disabledComparison=await contrast(locate('.comparison-select label:has(:disabled)').first())
     await audit('three-models',true)
     if(mobile){
       const table=locate('.comparison-table')

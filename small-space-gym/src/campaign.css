@@ -3,7 +3,7 @@
   --gap-s:32px; --gap-m:48px; --gap-l:80px; --gap-xl:120px;
   --grid:24px; --gutter:max(48px, (100vw - 1440px)/2); --header:60px;
   --muted:#52565a; --edge:#dedfdf; --mist:#f5f6f6;
-  background:white; color:#111; font-size:16px; line-height:1.5; overflow:visible;
+  background:white; color:#111; font-size:16px; line-height:24px; overflow:visible;
 }
 @media(min-width:1680px) {
   .gym-page {--gap-s:40px; --gap-m:64px; --gap-l:96px; --gap-xl:160px}
@@ -25,17 +25,17 @@
 .gym-page :is(button,a) {cursor:pointer;min-height:44px;min-width:44px}
 .gym-page :is(button,a,label):focus-visible,.gym-page label:has(input:focus-visible),.comparison-table:focus-visible {outline:2px solid #0078a5;outline-offset:2px}
 .gym-page h1,.gym-page h2,.gym-page h3,.gym-page h4 {margin:0;text-wrap:balance}
-.gym-page main h2 {font-size:clamp(36px,3vw,48px);line-height:1.16;letter-spacing:-.045em;font-weight:600}
-.gym-page main h3 {font-size:clamp(24px,2vw,32px);line-height:1.2;letter-spacing:-.03em;font-weight:600}
-.gym-page main h4 {font-size:20px;font-weight:600;line-height:1.28;letter-spacing:-.02em}
-.gym-page main p {color:var(--muted);line-height:1.5}
+.gym-page main h2 {font-size:44px;line-height:52px;letter-spacing:-.045em;font-weight:600}
+.gym-page main h3 {font-size:28px;line-height:36px;letter-spacing:-.03em;font-weight:600}
+.gym-page main h4 {font-size:20px;font-weight:600;line-height:26px;letter-spacing:-.02em}
+.gym-page main p {color:var(--muted);line-height:24px}
 .gym-page .gym-note {font-size:14px;margin-top:16px}
 .gym-page .mv3-store-header {position:sticky;top:0;z-index:30}
 .gym-page .mv3-store-inner {min-height:var(--header);margin-inline:var(--gutter);grid-template-columns:minmax(124px,1fr) auto minmax(124px,1fr)}
 .gym-page .mv3-store-inner nav {gap:0 clamp(16px,3vw,64px);font-size:14px}
 .gym-page .mv3-store-inner nav a {justify-content:center}
 .gym-page .mv3-store-tools {gap:8px}
-.gym-page .mv3-store-tool span {white-space:nowrap;width:auto;line-height:1.5;font-size:14px}
+.gym-page .mv3-store-tool span {white-space:nowrap;width:auto;line-height:20px;font-size:14px}
 .gym-page .mv3-store-footer {min-height:0;padding-block:var(--gap-m)}
 .gym-page .mv3-footer-main {grid-template-columns:2fr 1fr;grid-template-areas:'support company';gap:var(--grid)}
 .gym-page .mv3-footer-main nav a {min-height:44px}
@@ -62,8 +62,8 @@
 /* Hero and room selection */
 .gym-hero {background:#f1f1ee;display:grid;grid-template-columns:1fr 1fr;align-items:center}
 .gym-copy {padding:48px 32px 48px var(--gutter)}
-.gym-copy h1 {font-size:clamp(40px,4vw,64px);line-height:1.08;font-weight:620;letter-spacing:-.05em;max-width:18ch}
-.gym-copy p {margin:20px 0 32px;max-width:35ch;font-size:clamp(18px,1.3vw,22px)}
+.gym-copy h1 {font-size:58px;line-height:64px;font-weight:620;letter-spacing:-.05em;max-width:18ch}
+.gym-page .gym-copy p {margin:20px 0 32px;max-width:35ch;font-size:20px;line-height:30px}
 .gym-hero>img {width:100%;height:100%;min-height:clamp(360px,27vw,540px);max-height:600px;object-fit:cover;object-position:50% 73%;align-self:stretch;aspect-ratio:1.85}
 .gym-hero .gym-button,.gym-end .gym-button {padding-inline:24px;min-height:52px;font-size:16px}
 .room-tiles,.gym-sets {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--grid);margin-top:var(--gap-s)}
@@ -97,7 +97,7 @@
 .finder b {height:28px;width:28px;border-radius:50%;border:1px solid #c0c2c3;display:grid;place-content:center;font-size:14px}
 .finder li[aria-current] b {background:#000;color:white;border-color:black}
 .finder li[data-done=true] b {background:#14c3ff;border-color:#14c3ff}
-.finder legend {font-size:24px;line-height:1.25;font-weight:600;margin-bottom:16px;letter-spacing:-.02em}
+.finder legend {font-size:24px;line-height:30px;font-weight:600;margin-bottom:16px;letter-spacing:-.02em}
 .finder fieldset {min-width:0}
 .finder label,.comparison-select label {display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;background:white;cursor:pointer;border-radius:6px;border:1px solid var(--edge)}
 .finder label+label {margin-top:8px}
@@ -110,7 +110,7 @@
 .recommendations b {font-size:14px;background:#def6ff;color:#004c69;border-radius:4px;align-self:start;padding:4px 8px}
 .result-photo {display:flex;min-width:0}
 .result-photo img {flex:1;width:0;height:160px;object-fit:contain}
-.recommendations h3,.gym-sets h3 {font-size:22px!important}
+.gym-page :is(.recommendations,.gym-sets,.gym-noise) h3 {font-size:22px;line-height:28px}
 .result-actions {margin-top:auto;display:grid;justify-items:start;gap:4px}
 .result-actions .gym-actions {gap:8px}
 .result-actions .gym-link {flex-wrap:nowrap;text-align:left}
@@ -153,7 +153,7 @@
 /* Compare, sets and guides */
 .comparison-select {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0 24px}
 .comparison-select label {gap:8px;padding:8px 12px;min-height:44px;font-size:15px}
-.comparison-select label:has(:disabled) {color:#737679;cursor:default;background:var(--mist)}
+.comparison-select label:has(:disabled) {color:#595f66;cursor:default;background:var(--mist)}
 .compare-hint {display:none}
 .comparison-table {max-width:100%;overflow:auto;overscroll-behavior-inline:contain}
 .comparison-table table {text-align:left;font-size:14px;width:100%;border-spacing:0;border-collapse:separate}
@@ -176,14 +176,26 @@
 .gym-noise>img {height:100%;width:100%;object-fit:cover;aspect-ratio:1.5;max-height:520px;object-position:center 42%;border-radius:8px}
 .gym-noise>div>div {display:flex;gap:16px;padding-block:20px;align-items:start;border-bottom:1px solid var(--edge)}
 .gym-noise>div>div:first-child {padding-top:0}
-.gym-noise h3 {font-size:22px!important;margin-bottom:4px!important}
+.gym-noise h3 {margin-bottom:4px!important}
 .gym-noise>div>p {font-size:14px;margin-top:16px}
 .gym-questions button {padding-block:20px}
 .gym-questions button>span {font-size:18px}
-.gym-questions [id$="-panel"]>div>div {font-size:16px;max-width:90ch}
+.gym-questions [id$="-panel"]>div>div {font-size:16px;line-height:24px;max-width:90ch}
 .gym-end {text-align:center;background:#000;color:white;padding:var(--gap-l) var(--gutter)}
-.gym-page .gym-end p {color:white;font-size:18px;margin:16px auto 32px}
+.gym-page .gym-end p {color:white;font-size:18px;line-height:28px;margin:16px auto 32px}
 .gym-end .gym-actions {justify-content:center}
+@media(min-width:1680px){
+  .gym-copy h1 {font-size:64px;line-height:68px}
+  .gym-page .gym-copy p {font-size:22px;line-height:32px}
+  .gym-page main h2 {font-size:48px;line-height:56px}
+  .gym-page main h3 {font-size:32px;line-height:40px}
+}
+@media(max-width:1279px){
+  .gym-copy h1 {font-size:40px;line-height:48px}
+  .gym-page .gym-copy p {font-size:18px;line-height:28px}
+  .gym-page main h2 {font-size:36px;line-height:44px}
+  .gym-page main h3 {font-size:24px;line-height:32px}
+}
 @media(max-width:1100px){
   .gym-page .mv3-store-inner nav {gap:0 12px;font-size:13px}
   .gym-copy {padding-right:20px}
@@ -217,13 +229,13 @@
   .gym-page .mv3-footer-main {grid-template-columns:1fr 1fr}
   .gym-page .mv3-footer-main nav ul {display:grid}
   .gym-page .mv3-store-logo img {filter:none}
-  .gym-page main h2 {font-size:32px;line-height:1.12}
+  .gym-page main h2 {font-size:32px;line-height:36px}
   .gym-page main h3 {font-size:24px}
-  .gym-page main h4 {font-size:18px}
+  .gym-page main h4 {font-size:18px;line-height:24px}
   .gym-hero {display:flex;flex-direction:column;align-items:stretch}
   .gym-copy {padding:32px var(--gutter) 24px}
-  .gym-copy h1 {font-size:clamp(32px,9vw,40px);line-height:1.1}
-  .gym-copy p {font-size:16px;margin:12px 0 20px;max-width:38ch}
+  .gym-copy h1 {font-size:36px;line-height:40px}
+  .gym-page .gym-copy p {font-size:16px;line-height:24px;margin:12px 0 20px;max-width:38ch}
   .gym-hero>img {aspect-ratio:1.68;width:100%;min-height:0;max-height:340px;height:auto;object-position:center 76%}
   .gym-hero .gym-actions,.gym-end .gym-actions {display:flex;gap:8px;max-width:none}
   .gym-hero .gym-button {padding:8px;flex:1 1 auto;min-height:48px;letter-spacing:-.015em}
@@ -243,7 +255,7 @@
   .finder li {font-size:13px;gap:4px}
   .finder li:not(:last-child):after {margin:0}
   .finder b {width:24px;height:24px;font-size:12px}
-  .finder legend {font-size:20px}
+  .finder legend {font-size:20px;line-height:26px}
   .finder label {gap:8px;padding:8px 12px}
   .finder .gym-actions,.result-actions .gym-actions {gap:8px}
   .finder .gym-button,.result-actions .gym-button,.equipment-list .gym-button {padding-inline:12px;flex:1 0 auto}
@@ -279,8 +291,12 @@
   .gym-questions button>span {font-size:16px}
   .gym-questions button {padding-block:16px}
   .gym-questions [id$="-panel"]>div>div {font-size:15px}
-  .gym-page .gym-end p {font-size:16px;margin:12px auto 24px}
+  .gym-page .gym-end p {font-size:16px;line-height:24px;margin:12px auto 24px}
   .gym-end .gym-button {width:100%;min-height:48px}
+}
+@media(max-width:389px){
+  .gym-copy h1 {font-size:34px}
+  .gym-page main h2 {font-size:30px}
 }
 @media(max-width:369px){
   .gym-hero .gym-button {width:100%}
