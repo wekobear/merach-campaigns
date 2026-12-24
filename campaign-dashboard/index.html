@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>活动策划看板（演示版）· MERACH 美国站</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#111;--ink2:#3d3d3d;--mute:#8c8c8c;--line:#e4e4e4;--bg:#f7f7f6;--soft:#f1f1f0;--down:#b4231f;--up:#1b7a43;--red:#c8362b}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:inherit}
+h1{font-size:26px;line-height:1.3;margin:4px 0 8px;font-weight:600}
+h3.sub{font-size:15px;margin:22px 0 10px;font-weight:600}
+h4{font-size:14px;margin:14px 0 4px;font-weight:600}
+p{margin:6px 0}
+ul,ol{margin:6px 0;padding-left:20px}
+li{margin:3px 0}
+.k{font-size:12px;color:var(--mute);margin:0 0 4px}
+.muted,.mute{color:var(--mute)}
+.stick{position:sticky;top:0;z-index:30;background:var(--bg);margin:0 calc(var(--px) * -1);padding:0 var(--px)}
+.topbar{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 4px;flex-wrap:wrap}
+.brand{font-weight:600;white-space:nowrap;text-decoration:none}
+.brand span{font-weight:400;color:var(--mute);margin-left:8px}
+.acts{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-size:13px;padding:4px 12px;border:1px solid var(--ink);background:#fff;border-radius:999px;cursor:pointer;white-space:nowrap;color:var(--ink);text-decoration:none}
+.btn:hover{background:var(--soft)}
+.btn.on{background:var(--ink);color:#fff}
+.btn.ghost{border-color:#bdbdbd}
+.btn.sm{font-size:12px;padding:2px 10px}
+.todaypick{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.todaypick input{font:inherit;font-size:12px;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+main{--px:30px;padding:18px var(--px) 80px;min-width:0;max-width:1240px;margin:0 auto}
+main.calpage{padding-bottom:12px}
+main.calpage .foot{margin-top:8px}
+.chead{padding-bottom:10px}
+.chead .claim{font-size:16px;margin:2px 0 8px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:1px 10px;border:1px solid var(--ink);border-radius:999px;font-size:12px;line-height:20px;white-space:nowrap}
+.chip.gray{border-color:#bdbdbd;color:var(--ink2)}
+.chip.soft{border-style:dashed}
+.chip.solid{background:var(--ink);color:#fff}
+.chip.red{border-color:var(--red);color:var(--red)}
+.src{display:inline-block;font-size:11px;line-height:16px;padding:0 7px;border:1px solid var(--line);border-radius:4px;color:var(--ink2);margin-left:8px;vertical-align:2px;white-space:nowrap;font-weight:400}
+.src.auto{border-color:var(--ink);color:var(--ink)}
+.src.ai{border-style:double;border-color:var(--ink);border-width:3px;padding:0 6px;color:var(--ink)}
+.src.hand{border-style:dashed}
+.srckey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:0 0 14px}
+/* 入口 */
+.calhead{display:flex;gap:18px;align-items:center;padding-bottom:10px}
+.todaycard{flex:0 0 auto;border:1px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff;text-align:center;min-width:112px;box-shadow:3px 3px 0 var(--soft)}
+.todaycard .td{font-size:44px;font-weight:800;line-height:1.05;padding:5px 10px 0;border-top:5px solid var(--red);letter-spacing:-1px}
+.todaycard .tm{font-size:11px;color:var(--ink2);padding:0 10px 7px;white-space:nowrap}
+.lead{color:var(--ink2);max-width:860px;margin:0}
+.ynav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ynav .muted{margin-left:6px;font-size:12px}
+.land{display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;padding:16px 4px 14px;margin:0 -4px;scroll-snap-type:x mandatory;cursor:grab;user-select:none;-webkit-user-select:none;scrollbar-width:thin;scrollbar-color:#bdbdbd transparent}
+.land.grab{cursor:grabbing}
+.band{flex:0 0 calc(100% - 8px);display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;scroll-snap-align:start;align-items:start}
+.band.off{opacity:.62}
+.ylabel{display:flex;flex-direction:column;gap:6px;padding-top:10px}
+.ylabel b{font-size:24px;font-weight:800;line-height:1.1;letter-spacing:.5px}
+.ylabel span{font-size:12px;color:var(--mute);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:12px;height:calc(100vh - 348px);min-height:452px}
+.cell{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 12px 10px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.cell.off{border-style:dashed;background:transparent}
+.rings{position:absolute;top:-9px;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+.rings i{width:11px;height:17px;border:1.5px solid #a8a8a8;border-radius:6px;background:var(--bg)}
+.mtop{display:flex;align-items:baseline;gap:10px;padding:0 2px 8px;border-bottom:2px solid var(--ink)}
+.cell.off .mtop{border-bottom-color:#c4c4c4}
+.mnum{font-size:42px;font-weight:800;line-height:.95;letter-spacing:-1px}
+.cell.off .mnum{color:#bdbdbd}
+.mname{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.mname b{font-size:14px;font-weight:600}
+.mname span{font-size:11px;color:var(--mute);letter-spacing:1px}
+.cell.today .mtop{border-bottom-color:var(--red)}
+.cell.today::after{content:"今天";position:absolute;top:9px;right:10px;font-size:10px;line-height:14px;color:#fff;background:var(--ink);border-radius:999px;padding:0 7px}
+.evs{display:flex;flex-direction:column;gap:6px;margin-top:10px;min-height:0;overflow:hidden}
+.ev{display:block;border:1px solid var(--ink);border-radius:8px;padding:5px 9px;text-decoration:none;font-size:12px;line-height:1.45;color:var(--ink);background:#fff}
+.ev:hover{background:var(--soft)}
+.ev .evn{display:flex;align-items:center;gap:6px;font-weight:600}
+.ev .evn i{font-style:normal;font-size:10px;line-height:14px;padding:0 5px;border:1px solid var(--line);border-radius:4px;color:var(--mute);font-weight:400}
+.ev .evn em{font-style:normal;font-size:10px;line-height:14px;color:var(--mute);margin-left:auto;font-weight:400}
+.ev .evn em.live{color:var(--up)}
+.ev .evn em.late{color:var(--red)}
+.ev.lite{border-color:#9a9a9a}
+.ev .evd{display:block;color:var(--mute);font-size:11px}
+.ev.empty{border-style:dashed;color:var(--mute);cursor:default}
+.ev.empty:hover{background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2);margin:10px 0}
+/* 活动页 */
+.stepwrap{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.steps{display:flex;gap:0;flex-wrap:wrap;list-style:none;padding:0;margin:8px 0 12px;font-size:13px}
+.steps li{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.steps li+li::before{content:"›";margin:0 12px;color:var(--mute)}
+.steps li i{width:11px;height:11px;border:1px solid var(--ink);border-radius:50%;display:inline-block;background:#fff;flex:0 0 auto}
+.steps li.past i{background:var(--ink)}
+.steps li.cur{color:var(--ink);font-weight:600}
+.steps li.cur i{background:var(--ink);box-shadow:0 0 0 3px #d9d9d9}
+.steps li.late{color:var(--red)}
+.steps li.late i{border-color:var(--red);background:var(--red)}
+.tabs{display:flex;gap:6px;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px;flex-wrap:wrap;align-items:center}
+.tabs a{padding:5px 16px;border:1px solid transparent;border-radius:999px;text-decoration:none;color:var(--ink2)}
+.tabs a.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.tabs .why{font-size:12px;color:var(--mute);margin-left:auto}
+.banner{border:1px dashed #9a9a9a;border-radius:12px;padding:10px 14px;margin:10px 0 14px;font-size:13px;color:var(--ink2);background:#fff}
+.sec{padding:24px 0 6px;border-top:1px solid var(--line);margin-top:16px;scroll-margin-top:64px}
+.sec.first{border-top:0;margin-top:8px;padding-top:14px}
+.sechead{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.sechead .num{font-size:13px;color:var(--mute);letter-spacing:1px}
+.sechead h2{font-size:19px;margin:0;font-weight:600}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+thead th{font-weight:500;color:var(--mute);font-size:12px;border-bottom:1px solid var(--ink)}
+tbody th{font-weight:500;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.grp th{padding:16px 10px 4px;border-bottom:0;font-weight:600;color:var(--ink);font-size:12px;letter-spacing:.5px}
+.kpi-t{table-layout:fixed}
+.kpi-t tbody th{white-space:normal}
+.kcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kcard.solid{border-color:var(--ink)}
+.kcard .big{font-size:30px;font-weight:600;line-height:1.25;margin:4px 0 2px}
+.kcard .sub{font-size:12px;color:var(--ink2)}
+.kcard .sub.mute{color:var(--mute);margin-top:4px}
+.prog{height:6px;border-radius:3px;background:var(--soft);margin:8px 0 6px;position:relative;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.prog b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--mute)}
+.up{color:var(--up)}.down{color:var(--down)}
+.ok-ico{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;font-size:11px;color:#fff;background:var(--up)}
+.ok-ico.no{background:var(--down)}
+.insight{background:#fff;border:1px solid var(--ink);border-radius:12px;padding:14px 18px}
+.insight p{margin:4px 0}
+.ai-meta{font-size:12px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pill{font-size:11px;line-height:16px;padding:0 7px;border-radius:999px;border:1px solid var(--ink);color:var(--ink)}
+.pill.wait{border-style:dashed;color:var(--ink2)}
+.ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ask input{flex:1 1 260px;font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}
+.ans{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:13px}
+.ghead{font-size:17px;font-weight:600;margin:30px 0 0;padding-top:16px;border-top:1px solid var(--ink)}
+.rcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+.rcard.solid{border-color:var(--ink)}
+.rhead h3{margin:0;font-size:16px;font-weight:600}
+.rhead p{margin:4px 0 12px;font-size:12px;color:var(--mute)}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rgrid>.rcard{margin-top:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+.tile .tl{font-size:12px;color:var(--ink2);display:block}
+.tile b{display:block;font-size:22px;font-weight:600;line-height:1.3;margin:2px 0;overflow-wrap:anywhere}
+.tile .dl{display:block;font-size:12px;color:var(--mute);line-height:1.5}
+.chart-svg{width:100%;height:auto;display:block;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.chart-svg .grid{stroke:var(--line);stroke-width:1}
+.chart-svg .tk{font-size:11px;fill:var(--mute)}
+.chart-svg .area{fill:var(--ink);opacity:.07}
+.chart-svg .ln{fill:none;stroke-width:2}
+.chart-svg .ln.cur{stroke:var(--ink)}
+.chart-svg .ln.last{stroke:#8c8c8c;stroke-dasharray:5 4}
+.chart-svg .ln.tgt{stroke:var(--red);stroke-dasharray:2 4;stroke-width:1.5}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:8px}
+.lg i{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink);vertical-align:middle;margin-right:5px}
+.lg i.last{border-top-style:dashed;border-color:#8c8c8c}
+.lg i.tgt{border-top-style:dotted;border-color:var(--red)}
+.bars{display:grid;gap:3px;min-width:150px}
+.b{display:block;height:7px;border-radius:3px}
+.b.cur{background:var(--ink)}
+.b.prev{background:#fff;border:1px solid #bdbdbd}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px}
+.stack i{display:block;height:100%}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card.solid{border-color:var(--ink)}
+.card .fld{font-size:11px;color:var(--mute);margin:0 0 4px}
+.card p{margin:0}
+.sop{list-style:none;padding:0;margin:0}
+.sop li{display:grid;grid-template-columns:96px 110px 110px minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sop li b{font-weight:500}
+.sop li.done b{color:var(--mute)}
+.sop li.soon b,.sop li.now b{color:var(--ink);font-weight:600}
+.sop li.late b{color:var(--red)}
+.sop .st{font-size:12px;color:var(--mute)}
+.sop li.done .st{color:var(--mute)}
+.sop li.soon .st,.sop li.now .st{color:var(--ink)}
+.sop li.late .st{color:var(--red)}
+.doc{background:#fff;border:1px solid var(--ink);border-radius:12px;overflow:hidden}
+.doch{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);font-size:13px;flex-wrap:wrap}
+.doch .docico{width:26px;height:26px;border-radius:6px;background:var(--ink);color:#fff;font-size:12px;line-height:26px;text-align:center;font-weight:600}
+.doch b{font-weight:600}
+.doch .btn{margin-left:auto}
+.docb{padding:16px 20px}
+.docb h4{margin:12px 0 2px}
+.docb p{margin:0;color:var(--ink2);font-size:13px}
+.calc{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;margin-top:6px}
+.calc label{display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.calc input{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff;color:var(--ink)}
+.calc input:focus{border-color:var(--ink);outline:0}
+.presets{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.kpi b{display:block;font-size:20px;font-weight:600;line-height:1.3}
+.kpi span{font-size:12px;color:var(--mute)}
+.flags{margin:12px 0 0;padding:0;list-style:none}
+.flags li{padding:7px 10px;border:1px solid var(--ink);border-radius:10px;margin:6px 0}
+.flags li.ok{border-color:#bdbdbd;color:var(--ink2)}
+.alerts{list-style:none;padding:0;margin:0}
+.alerts li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.alerts .lv{font-size:11px;line-height:18px;height:18px;text-align:center;border:1px solid var(--red);color:var(--red);border-radius:4px}
+.alerts .lv.ok{border-color:#bdbdbd;color:var(--mute)}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+.lesson{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.lesson .lg2{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--mute);margin-bottom:4px}
+.lesson .lg2 span{border:1px solid var(--line);border-radius:4px;padding:0 6px;line-height:16px}
+.lesson p{margin:0}
+.mechs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.foot{font-size:12px;color:var(--mute);margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:900px){
+ .grid2,.grid3,.grid4,.calc,.kcards,.rgrid{grid-template-columns:1fr}
+ h1{font-size:22px}
+ .kcard .big{font-size:24px}
+ .calhead{gap:12px;align-items:flex-start}
+ .ynav .muted{display:none}
+ .steps li+li::before{margin:0 6px}
+}
+@media (max-width:820px){
+ main{--px:12px;padding:12px var(--px) 60px}
+ .band{grid-template-columns:1fr}
+ .ylabel{flex-direction:row;align-items:baseline;gap:10px}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;height:auto}
+ .cell{min-height:150px}
+ .sop li{grid-template-columns:84px 90px 90px minmax(0,1fr)}
+}
+@media print{.topbar,.tabs,.presets,.ynav,.ask{display:none!important}main{max-width:none;padding:0}.sec,.rcard,.cell{break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+/* 活动策划看板 · 演示版（2026-12-17）
+   用途：周会演示。页面上的数字和文字都是示例，只用来展示功能。
+   结构：入口（一年一屏 12 格）→ 活动页三个标签（全案 / 监测 / 复盘），默认打开哪个由阶段决定。
+   每块右上角的标签说明来源：自动读数、AI（智能体生成，人确认）、人工填写。
+   右上角的演示日期可以换，三个快捷日期分别对应筹备、在线、复盘三种状态。 */
+
+/* ---------- 工具 ---------- */
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt=(n)=>Math.round(n).toLocaleString('en-US');
+const money=(n)=>'$'+fmt(n);
+const table=(head,rows,cls)=>`<div class="tw"><table${cls?` class="${cls}"`:''}><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i===0?`<th>${c}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const list=(arr,tag)=>`<${tag}>${arr.map(x=>`<li>${x}</li>`).join('')}</${tag}>`;
+/* 行已经拼好时用这个 */
+const tableHtml=(head,body,cls)=>`<div class="tw"><table${cls?` class="${cls}"`:''}><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+const chip=(t,cls)=>t?`<span class="chip ${cls||''}">${t}</span>`:'';
+const pad2=(n)=>String(n).padStart(2,'0');
+const dnum=(s)=>{const p=String(s).slice(0,10).split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5;};
+const ymd=(t)=>{const d=new Date(t*864e5);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());};
+const md=(s)=>{const p=String(s).slice(0,10).split('-');return (+p[1])+'/'+(+p[2]);};
+const sum=(a)=>a.reduce((x,y)=>x+y,0);
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let TODAY='2027-04-08';
+const QUICK=[['2027-04-08','4/08'],['2027-03-15','3/15'],['2026-12-17','12/17']];
+
+/* ---------- 活动记录：字段同「2027年营销日历(底表)」 ---------- */
+const PLAN=[
+ {id:'xmas2026',name:'圣诞',theme:'Cozy Christmas. Stronger New Year.',level:'S',types:['折扣','清仓','新品'],sites:['US'],owner:['楷雯','海洋'],goal:'GMV 第二峰值，新品加清仓',strategy:'新品满减码、主推品折扣码、清仓、闪促',content:'活动页四个板块：新品、主推、清仓、闪促',
+  nodes:{'立项日期':'2026-10-01','Brief 定稿':'2026-10-15','价格定稿':'2026-11-04','客服口径':'2026-11-23','上线':'2026-12-01','结束':'2026-12-30','复盘截止':'2027-01-06','复盘定稿':'2027-01-05'},cmp:['2025-12-01','2025-12-30'],baseline:'2026 黑五网一，11/1 到 11/30'},
+ {id:'ny2027',name:'新年',theme:'New year. New routine. 开始一个习惯',level:'A',types:['打卡挑战'],sites:['US','CA','AU'],owner:['楷雯','凯航'],goal:'品牌声量为主，GMV 设保底',strategy:'站内提交一次视频打卡，排行榜由访客投票，前 20 名各得 500 美元。新年价等于圣诞价',content:'活动页、排行榜和投票、投稿表、发货邮件里的投稿链接、12/31 社媒宣发',
+  nodes:{'立项日期':'2026-11-29','Brief 定稿':'2026-12-03','价格定稿':'2026-12-15','客服口径':'2026-12-24','上线':'2027-01-01','结束':'2027-01-31','复盘截止':'2027-02-15','复盘定稿':'2027-02-12'},cmp:['2026-01-01','2026-01-31'],baseline:'2026 年 1 月整月（没有站内活动）'},
+ {id:'vd2027',name:'情人节',theme:'送她或他一个好习惯',level:'B',types:['礼赠'],sites:['US'],owner:['海洋','凌璐'],goal:'小件和呆滞库存的礼物化销售',strategy:'礼物化组合，小件搭核心产品。不降价',content:'活动页礼盒模块、购物车随手加购小件、上线当天发邮件和社媒贴',
+  nodes:{'立项日期':'2027-01-04','Brief 定稿':'2027-01-11','价格定稿':'2027-01-18','客服口径':'2027-01-25','上线':'2027-02-01','结束':'2027-02-21','复盘截止':'2027-02-26','复盘定稿':'2027-02-25'},cmp:['2026-02-02','2026-02-22'],baseline:'新年 2027，1/1 到 1/31'},
+ {id:'sp2027',name:'春季促销',theme:'开春，给习惯换件顺手的器材',level:'A',types:['折扣','清仓'],sites:['US'],owner:['凯航'],goal:'Q1 的销售峰值，完成小件清货',strategy:'高折扣引流，清仓板块前置、商品精简；套装只用小件搭配',content:'活动页：清仓板块放最前、主推品、小件套装、新品。首页主图和产品页活动条',
+  nodes:{'立项日期':'2027-02-08','Brief 定稿':'2027-02-15','价格定稿':'2027-02-22','客服口径':'2027-03-01','上线':'2027-03-08','结束':'2027-03-28','复盘截止':'2027-04-02','复盘定稿':'2027-04-06'},cmp:['2026-03-10','2026-03-30'],baseline:'上一周期 2/15 到 3/7'},
+ {id:'md2027',name:'母亲节',theme:'送她一个好习惯',level:'A',types:['礼赠','折扣'],sites:['US'],owner:['楷雯'],goal:'母亲节送礼加大单品',strategy:'整站折扣加满赠版位，清仓板块前置。不比价，不降价',content:'活动页礼盒和满赠版位，首页主图，产品页活动条，两封邮件',
+  nodes:{'立项日期':'2027-03-29','Brief 定稿':'2027-04-05','价格定稿':'2027-04-12','客服口径':'2027-04-19','上线':'2027-04-26','结束':'2027-05-16','复盘截止':'2027-05-21'},cmp:['2026-04-27','2026-05-17'],baseline:'春季促销 2027，3/8 到 3/28'},
+ {id:'fd2027',name:'父亲节和新品',theme:'陪他练下去',level:'A',types:['新品'],sites:['US'],owner:['凌璐'],goal:'大单品或新品，哪一款待品类定',strategy:'新品展示加延保。不用转盘',content:'新品展示板块，加一年延保',
+  nodes:{'立项日期':'2027-05-17','Brief 定稿':'2027-05-24','价格定稿':'2027-05-31','客服口径':'2027-06-07','上线':'2027-06-14','结束':'2027-06-30','复盘截止':'2027-07-07'},cmp:['2026-06-15','2026-06-30'],baseline:'母亲节 2027，4/26 到 5/16'},
+ {id:'sum2027',name:'夏季促销',theme:'天热在家练，开学回到节奏',level:'A',types:['折扣'],sites:['US'],owner:['海洋'],goal:'夏季品类，推水阻划船机',strategy:'服务型权益（运费险、延保）；独立日周末降价',content:'水阻划船机首屏板块，加运费险',
+  nodes:{'立项日期':'2027-06-17','Brief 定稿':'2027-06-24','价格定稿':'2027-07-01','客服口径':'2027-07-08','上线':'2027-07-15','结束':'2027-08-15','复盘截止':'2027-08-20'},cmp:['2026-07-15','2026-08-15'],baseline:'父亲节 2027，6/14 到 6/30'},
+ {id:'fall2027',name:'秋季促销',theme:'秋天，回到节奏',level:'A',types:['折扣','清仓'],sites:['US'],owner:['凯航'],goal:'各品类大单品',strategy:'不用转盘；老客折扣只走邮件；清仓板块前置',content:'活动页清仓板块前置，主推品，老客邮件折扣',
+  nodes:{'立项日期':'2027-08-18','Brief 定稿':'2027-08-25','价格定稿':'2027-09-01','客服口径':'2027-09-08','上线':'2027-09-15','结束':'2027-09-30','复盘截止':'2027-10-08'},cmp:['2026-09-15','2026-09-30'],baseline:'夏季促销 2027，7/15 到 8/15'},
+ {id:'hal2027',name:'万圣节',theme:'只换首页氛围，下旬给黑五预热',level:'B',types:['清仓'],sites:['US'],owner:['凌璐'],goal:'清仓加大单品',strategy:'站内引流（首页、导航、搜索、产品页）列为必交付项',content:'首页氛围，清仓板块，黑五早鸟预告',
+  nodes:{'立项日期':'2027-09-17','Brief 定稿':'2027-09-24','价格定稿':'2027-10-01','客服口径':'2027-10-08','上线':'2027-10-15','结束':'2027-10-31','复盘截止':'2027-11-08'},cmp:['2026-10-15','2026-10-31'],baseline:'秋季促销 2027，9/15 到 9/30'},
+ {id:'bf2027',name:'黑五网一',theme:'给明年的自己一个新的习惯',level:'S',types:['折扣','定金券','多买多折'],sites:['US'],owner:['楷雯','凯航'],goal:'全年 GMV 峰值',strategy:'全年最低价；早鸟和主活动的价差立项时先定',content:'活动页早鸟板块、主活动板块、主推品',
+  nodes:{'立项日期':'2027-09-01','Brief 定稿':'2027-09-01','价格定稿':'2027-10-18','客服口径':'2027-10-25','上线':'2027-11-01','正式开始':'2027-11-18','结束':'2027-11-30','复盘截止':'2027-12-07'},cmp:['2026-11-02','2026-12-04'],baseline:'万圣节 2027，10/15 到 10/31'},
+ {id:'xmas2027',name:'圣诞节',theme:'把好习惯当作礼物',level:'S',types:['礼赠','折扣','新品'],sites:['US'],owner:['海洋'],goal:'GMV 第二峰值，新品加清仓',strategy:'礼盒；延保；发货截止日倒计时；价格不低于黑五',content:'活动页礼盒、新品、主推、清仓；12/31 换新年预告',
+  nodes:{'立项日期':'2027-10-01','Brief 定稿':'2027-10-01','价格定稿':'2027-11-17','客服口径':'2027-11-24','上线':'2027-12-01','结束':'2027-12-30','复盘截止':'2028-01-06'},cmp:['2026-12-01','2026-12-30'],baseline:'黑五网一 2027，11/1 到 11/30'}
+];
+const byId=(id)=>PLAN.find(p=>p.id===id)||PLAN[3];
+const rangeText=(p)=>md(p.nodes['上线'])+' – '+md(p.nodes['结束']);
+const STAGE_NAME={idle:'未开始',prep:'筹备中',live:'在线中',retro:'复盘中',late:'复盘逾期',done:'已复盘'};
+const DEFTAB={idle:'plan',prep:'plan',live:'live',retro:'retro',late:'retro',done:'retro'};
+function stageOf(p){
+ const t=dnum(TODAY),n=p.nodes;
+ if(t<dnum(n['上线']))return t>=dnum(n['立项日期'])?'prep':'idle';
+ if(t<=dnum(n['结束']))return 'live';
+ return n['复盘定稿']&&t>=dnum(n['复盘定稿'])?'done':(t>dnum(n['复盘截止'])?'late':'retro');
+}
+
+/* ---------- 指标 ---------- */
+const METRICS=[
+ ['sales','结果','净销售额','money'],['orders','结果','订单数','num'],['aov','结果','客单价','money'],['newc','结果','新客订单占比','pct'],
+ ['share','活动页','活动页贡献比','pct'],['sess_in','活动页','站内会话','num'],['sess_out','活动页','站外会话','num'],['cvr_in','活动页','站内转化率','pct'],['cvr_out','活动页','站外转化率','pct'],['atr','活动页','加购率','pct'],
+ ['m1','专属','专属指标一'],['m2','专属','专属指标二'],['m3','专属','专属指标三'],
+ ['ad_cost','广告','广告花费','money'],['roas','广告','ROAS','x'],['refund','护栏','退款率','pct'],['site_sales','护栏','全站净销售额','money'],['margin','护栏','综合毛利率','pct']
+];
+const M={};METRICS.forEach(m=>{M[m[0]]={id:m[0],g:m[1],name:m[2],unit:m[3]||''};});
+const GROUPS=['结果','活动页','专属','广告','护栏'];
+const ADD={sales:1,orders:1,sess_in:1,sess_out:1,ad_cost:1,site_sales:1};
+/* 通用指标在总表里的口径和取数位置，专属指标的写在各自的记录里 */
+const DEF={sales:['活动期内的净销售额，全站','merach.data_by_sku'],orders:['去重的订单数','shopify.shp_orders'],aov:['净销售额 ÷ 订单数','由上两项算出'],newc:['首单客户的订单 ÷ 全部订单','订单明细'],share:['活动页带来的订单 ÷ 全站订单','T27_channel_insigh_new'],sess_in:['从站内别的页面进活动页的会话','活动页看板'],sess_out:['从站外进活动页的会话','活动页看板'],cvr_in:['站内会话里下单的比例','活动页看板'],cvr_out:['站外会话里下单的比例','活动页看板'],atr:['加购 ÷ 活动页会话','活动页看板'],ad_cost:['各广告平台的花费合计','total_campaign_v2 加平台原始表'],roas:['广告带来的销售额 ÷ 广告花费','平台原始表'],refund:['退款订单 ÷ 全部订单','订单明细'],site_sales:['全站净销售额','total_site_sku_by_date'],margin:['（销售额 − 成本）÷ 销售额','经营看板']};
+const TYPE_NAME={'折扣':'主推品折扣码','礼赠':'礼盒加满赠','新品':'新品加延保','清仓':'清仓直降','打卡挑战':'视频打卡','定金券':'定金券'};
+const show=(unit,v)=>v==null||isNaN(v)?'—':unit==='money'?money(v):unit==='pct'?Number(v).toFixed(1)+'%':unit==='x'?Number(v).toFixed(2)+'×':fmt(v);
+const CUSTOM={
+ '折扣':[['折扣码使用数','三个主推码的核销数','折扣码后台','num',1],['折扣订单占比','用了码的订单 ÷ 全部订单','订单明细','pct',0],['客单价提升','活动期客单价 − 上一期客单价','经营看板','money',0]],
+ '礼赠':[['礼盒销量','礼盒的销量','经营看板','num',1],['满赠触发率','触发满赠的订单 ÷ 全部订单','订单明细','pct',0],['连带率','带两件以上的订单 ÷ 全部订单','订单明细','pct',0]],
+ '新品':[['新品销售额','新品 SKU 的净销售额','经营看板','money',1],['新品加购数','新品详情页的加购','行为表','num',1],['新品转化率','新品销量 ÷ 新品详情会话','行为表','pct',0]],
+ '清仓':[['清仓销售额','清仓板块的净销售额','活动页看板','money',1],['清仓售罄率','清仓销量 ÷ 期初库存','库存表','pct',0],['清仓订单数','含清仓品的订单','订单明细','num',1]],
+ '打卡挑战':[['有效投稿数','过审并上排行榜的视频','投稿后台','num',1],['投票数','排行榜的有效票','投票记录','num',1],['投稿参与人数','提交过视频的人','投稿后台','num',1]],
+ '定金券':[['定金券购买','预热期售出的定金券','折扣码后台','num',1],['定金券核销率','核销 ÷ 购买','订单明细','pct',0],['定金撬动比','核销订单的销售额 ÷ 净让利','订单明细','x',0]]};
+const SECS={'折扣':[['主推品',42],['清仓板块',26],['小件套装',20],['新品',12]],'礼赠':[['礼盒',38],['主推品',30],['满赠版位',20],['清仓板块',12]],'打卡挑战':[['首屏',30],['排行榜和投票',46],['投稿表',14],['参与产品',10]],'新品':[['新品',44],['主推品',30],['延保服务',14],['清仓板块',12]],'清仓':[['清仓板块',48],['主推品',30],['小件套装',22]]};
+const SKUS=['T27B2 · W60 Plus','S29R2 · S29 Eco','R11B3 · R50 Aura','R11B4 · R50 Pro'];
+const LESSONS=[
+ {id:'ls_bf1',from:'黑五网一 2026',tags:['流量','活动页'],text:'活动页承接站内温流量，不直接承接付费冷流量。直接落地的下单率 1.07%，站内跳转 8.69%，差 8.1 倍。广告直投单品页，活动页接站内流量。'},
+ {id:'ls_bf2',from:'黑五网一 2026',tags:['准备','流程'],text:'新机制的售后和发码要事先安排，立项评审拉通客服和 EDM 负责人，不然问题先于规范，靠打补丁。'},
+ {id:'ls_bf3',from:'黑五网一 2026',tags:['页面'],text:'移动端占活动页 76.9% 的流量，下单率只有桌面端的 63%。移动端交互和结账要专项优化，上线前双端走查。'},
+ {id:'ls_ny1',from:'新年 2027',tags:['机制'],text:'提交截止要按最晚收货日往后留两周。1 月底下单的人收货晚，来不及投稿。'},
+ {id:'ls_ny2',from:'新年 2027',tags:['流量'],text:'参与入口要放进发货邮件和首页，不能只放活动页。站外流量参与得少。'},
+ {id:'ls_ny3',from:'新年 2027',tags:['准备'],text:'种子内容要提前两周拿到授权，不然排行榜前几天是空的，不好看。'},
+ {id:'ls_sp1',from:'春季促销 2027',tags:['流量','清仓'],text:'清仓品要在产品页和购物车加入口，不能只靠活动页。后期两款旧款没流量，清仓只清了 63%。'},
+ {id:'ls_sp2',from:'春季促销 2027',tags:['机制'],text:'套装连带靠购物车推荐，上线第一天就要配好。上线第三天才配，少卖了两天。'},
+ {id:'ls_sp3',from:'春季促销 2027',tags:['准备'],text:'价格冻结要比素材上线早一周。今年冻结晚了一天，素材上线晚了两天。'}
+];
+const lessonById=(id)=>LESSONS.find(l=>l.id===id);
+const lessonCard=(l)=>`<div class="lesson"><div class="lg2"><span>${esc(l.from)}</span>${l.tags.map(t=>`<span>${t}</span>`).join('')}</div><p>${esc(l.text)}</p></div>`;
+
+/* ---------- 三档手写的示例，其余的档由脚本生成 ---------- */
+const HERO={
+ sp2027:{pace:1.12,
+  kpi:{primary:'sales',guard:['margin','refund'],vals:{
+   sales:{last:2210000,target:2450000,full:2536000},orders:{last:11160,target:11950,full:12180},aov:{last:198,target:205,full:208},newc:{last:58,target:60,full:61},
+   share:{last:19,target:22,full:23},sess_in:{last:61200,target:66000,full:68400},sess_out:{last:27900,target:29000,full:29600},cvr_in:{last:6.4,target:6.8,full:6.9},cvr_out:{last:1.6,target:1.5,full:1.3},atr:{last:12.9,target:14,full:14.8},
+   m1:{name:'清仓销售额',def:'清仓板块的净销售额',src:'活动页看板',unit:'money',add:1,last:395000,target:500000,full:412000},
+   m2:{name:'清仓售罄率',def:'清仓销量 ÷ 期初库存',src:'库存表',unit:'pct',add:0,last:66,target:70,full:63},
+   m3:{name:'小件套装连带率',def:'带套装的订单 ÷ 全部订单',src:'订单明细',unit:'pct',add:0,last:8.4,target:10,full:11.4},
+   ad_cost:{last:171000,target:180000,full:186000},roas:{last:3.1,target:3.3,full:3.4},refund:{last:4.8,target:4.5,full:4.1,dir:'down'},site_sales:{last:2180000,target:2400000,full:2536000},margin:{last:17.2,target:18,full:18.6}}},
+  budget:[['广告追加预算','流量',45000,44300],['赠品','赠品',8000,6150],['素材制作','人力',5000,5000],['机动','人力',2000,0]],
+  model:{days:21,base:100000,lift:18,margin:18,ad:45000,other:15000},
+  pending:['套装能不能和会员码叠加，找财务，阻塞价格定稿','清仓的两款旧款划船机要不要追加首页入口，找品类运营'],
+  lessons:['ls_bf1','ls_bf2','ls_bf3'],
+  team:[['站点运营','方案、活动页、主题文案、复盘'],['品类运营','参与产品、价格、价保底线、库存'],['广告','预算分配，直投单品页'],['设计开发','首页主图、活动页板块'],['客服','折扣码和套装的口径']],
+  briefTitle:'2027 年 3 月｜春季促销｜Brief',
+  brief:[['一句话','开春第一档，全年第一个降价窗口。清仓板块放最前，套装只用小件搭配。'],
+   ['一、背景和目标','Q1 的销售峰值，顺手清掉小件库存。主指标净销售额 245 万，护栏毛利率 18%、退款率 4.5%。'],
+   ['二、机制和规则','清仓直降，限量。主推品折扣码减 20 到 30。小件套装两件 9 折。价格不低于 1 月买家价保到期后的价格。'],
+   ['三、页面和素材','清仓板块放最前，主推品其次，小件套装第三。首页主图 3/8 换，公告栏一句话，产品页加活动条。'],
+   ['四、流量和节奏','站内靠首页和产品页活动条。广告直投单品页。3/8、3/15、3/25 三封邮件。'],
+   ['五、分工和节点','站点运营出方案和页面，品类定参与产品和价格，广告配预算，客服 3/1 前对口径。'],
+   ['六、预算和测算','活动投入 6 万：广告追加 4.5 万，赠品 0.8 万，素材 0.5 万，机动 0.2 万。总广告花费另算，见监测页。'],
+   ['七、风险和待定','风险是清仓品后期没流量。待定是套装能不能和会员码叠加。']],
+  briefExtra:'活动页会话环比上一周期涨了，站外会话跌了 18%，是付费搜索把落地页换成了活动页造成的。',
+  advice:'站外广告的落地页换回单品页；清仓板块再加一条首页入口。',
+  qa:'用了「活动页会话 × 来源」查询，区间 3/8 到 3/14。站内会话 +12%，站外 −18%。站外里跌得最多的是付费搜索，落地页从单品页换成了活动页，转化率从 2.1% 掉到 1.1%。',
+  alerts:[['注意','清仓进度落后时间进度。两款旧款划船机近三天没有流量，建议加首页入口。'],['注意','站外会话的转化率低于目标，付费搜索的落地页换回单品页以后在看效果。'],['正常','主指标进度领先时间进度，护栏没有越线。']],
+  log:[['3/8','动作','活动上线，首页主图和公告栏切换','—','站点运营'],['3/10','动作','清仓板块前置，首页加第二条入口','清仓会话 +21%','站点运营'],['3/12','动作','小件套装加进购物车推荐','连带率 6.1% 涨到 11.4%','品类运营'],['3/14','异常','客服反馈套装折扣和会员码不能叠加，口径补充并放到规则页','咨询量回落','客服']],
+  retro:{
+   conclusion:'净销售额 253.6 万，完成目标的 103.5%，比去年同期高 14.8%。清仓板块前置有效，活动页贡献比从 19% 提到 23%。清仓卖了 41.2 万，没到 50 万的目标。',
+   good:['清仓板块前置，活动页贡献比从 19% 提到 23%','小件套装连带率 11.4%，超过 10% 的目标','毛利率守住 18%，退款率 4.1% 低于去年'],
+   bad:['清仓只清了 63%，两款旧款划船机到后期没流量','站外流量转化 1.3%，比去年低','价格冻结晚了一天，素材上线晚了两天'],
+   why:['清仓品只在活动页有入口，产品页和购物车没有','站外广告的落地页是活动页，和单品意图不匹配','购物车推荐上线第三天才配好，少卖了两天'],
+   lessons:[['流量','清仓品要在产品页和购物车加入口，不能只靠活动页'],['机制','套装连带靠购物车推荐，上线第一天就要配好'],['准备','价格冻结要比素材上线早一周']],
+   next:'母亲节的礼盒沿用购物车推荐。清仓剩下的两款并入母亲节。站外广告直投单品页。',
+   todos:[['剩余清仓 SKU 并入母亲节活动页','品类运营','4/20','进行中'],['站外广告落地页改成单品页','广告','4/15','已完成'],['春促复盘会','站点运营','4/9','待开始']],
+   ai:[['做对了什么','黑五价式的直降加小件套装，在开春的节点有效。活动页承接站内流量，贡献比 23%。'],['没做好什么','清仓进度 63%，两款旧款后期没流量；站外转化 1.3% 低于去年。'],['原因','清仓入口单一；站外落地页和单品意图不匹配；购物车推荐上晚了。'],['对下一档的建议','清仓入口铺到产品页和购物车；站外广告直投单品页；连带类的配置上线第一天到位。']],
+   mech:[['清仓直降','期初 1,860 件','售出 1,172 件','清仓销售额 $412,000','让利 $186,000','留。入口铺到产品页和购物车'],['主推品折扣码','领取 5,240 次','核销 2,310 次','核销订单 $612,000','让利 $58,400','留。面额分档再看'],['小件套装两件 9 折','加购 3,860 次','成交 1,390 单','套装销售额 $148,000','让利 $16,900','留。购物车推荐第一天配好']],
+   phases:[['前半程 3/8–3/18','34,100','6.1%','412','$86,300'],['后半程 3/19–3/28','30,400','7.7%','478','$101,600']],
+   reportTitle:'2027 年 3 月｜春季促销｜复盘报告',
+   report:[['概览','做对了：清仓前置和套装连带。没做好：清仓后期没流量、站外转化低。下一步：入口铺到产品页，站外直投单品页。'],['一、目标和基线','目标 245 万，去年同期 221 万，环比基线是上一周期。'],['二、结果总览','净销售额 253.6 万，达成 103.5%；17 项指标里 15 项达成。'],['三、分阶段和来源','后半程日均高于前半程。站内跳转下单率是站外落地的 5.3 倍。'],['四、机制复盘','清仓、折扣码、套装三个机制的参与、完成、让利和去留。'],['五、页面数据','清仓板块触达率 81%，点击率 34%；套装板块在移动端的点击率低于桌面端。'],['六、问题和归因','清仓入口单一、站外落地页错配、购物车推荐上晚了，三条，各带优化方向和优先级。'],['七、后续动作','三条，见备注表的后续动作。']]}
+ },
+ ny2027:{pace:1.0,
+  kpi:{primary:'m1',guard:['sales','refund'],vals:{
+   sales:{last:1980000,target:1980000,full:2050000},orders:{last:5310,target:5400,full:5510},aov:{last:373,target:375,full:372},newc:{last:61,target:62,full:64},
+   share:{last:14,target:17,full:19},sess_in:{last:64800,target:76000,full:82000},sess_out:{last:11200,target:13000,full:14000},cvr_in:{last:5.2,target:5.6,full:5.9},cvr_out:{last:0.9,target:1.0,full:0.8},atr:{last:11.2,target:12,full:12.6},
+   m1:{name:'有效投稿数',def:'过审并上排行榜的视频',src:'投稿后台',unit:'num',add:1,last:0,target:300,full:341},
+   m2:{name:'投票数',def:'排行榜的有效票',src:'投票记录',unit:'num',add:1,last:0,target:30000,full:48200},
+   m3:{name:'投稿参与人数',def:'提交过视频的人',src:'投稿后台',unit:'num',add:1,last:0,target:1000,full:1120},
+   ad_cost:{last:90000,target:96000,full:96400},roas:{last:2.7,target:2.9,full:2.9},refund:{last:4.6,target:4.5,full:4.3,dir:'down'},site_sales:{last:3050000,target:3050000,full:3120000},margin:{last:18.4,target:18,full:19.1}}},
+  budget:[['奖金','现金',10000,10000],['种子创作者约稿','现金',3000,3000],['投稿完成礼','赠品',1500,1400],['机动','现金',500,500]],
+  model:{type:'funnel',orders:1500,join:75,pass:91,vote:45,days:31,aov:372,margin:19,budget:15000},
+  pending:[],
+  lessons:['ls_bf1','ls_bf2'],
+  team:[['站点运营','方案、规则和页面文案、排行榜和投票、复盘'],['品类运营','参与产品名单，三个站各是哪些'],['设计开发','活动页、投稿表、排行榜和投票'],['社媒','12/31 宣发，1 月的内容'],['数据分析','投稿、投票、参与产品的数'],['客服','投稿和投票的口径'],['法务','规则过美国、加拿大、澳洲三地']],
+  briefTitle:'2027 年 1 月｜新年运动挑战｜Brief',
+  brief:[['一句话','用麦瑞克的器材练一次，拍下来交上去，大家投票，前 20 名各得 500 美元。'],['一、背景和目标','新年立志，1 月是习惯挑战季。目标是品牌声量，主指标有效投稿 300 条，护栏是参与产品的销售额不低于去年。'],['二、机制和规则','1 月在三个站的官网买了参与的大件器材就能参加。收到货以后提交一次视频，审核通过上排行榜。访客投票，前 20 名各得 500 美元，一人一次。'],['三、页面和素材','首屏、参与器材、活动奖品、三步参加、排行榜和投票、投稿表、规则。手机端吸底按钮。'],['四、流量和节奏','入口在发货邮件、首页和产品页。12/31 社媒宣发。投票 3/14 截止，3/31 前通知获奖人。'],['五、分工和节点','站点运营出规则和页面，开发做投稿和投票，社媒宣发，法务过三地规则。'],['六、预算和测算','活动投入 1.5 万：奖金 1 万，约稿 3 千，完成礼 1.5 千，机动 5 百。'],['七、风险和待定','风险是投稿少、排行榜前几天是空的。待定是投票防刷的方案和种子视频的授权。']],
+  briefExtra:'投稿数过 300 的目标，投票是目标的 1.6 倍。票主要来自站内和邮件，站外流量投得少。',
+  advice:'投票入口加进发货邮件；排行榜前三天用种子视频补位。',
+  qa:'用了「投稿 × 站点」和「投票 × 来源」两个查询。投稿里美国站占 83%，加拿大 11%，澳洲 6%。票的来源里站内 61%、邮件 27%、站外 12%。',
+  alerts:[['正常','投稿和投票都超过目标，护栏没有越线。']],
+  log:[['1/1','动作','活动上线，首页和发货邮件挂入口','—','站点运营'],['1/4','异常','排行榜前三天只有 4 条种子视频，页面不好看。约稿的两位创作者 1/6 补上','前三天的投票偏低','社媒'],['1/22','动作','投票入口加进发货邮件和首页','投票日均翻倍','站点运营']],
+  retro:{
+   conclusion:'有效投稿 341 条，超过 300 的目标；投票 4.82 万次，是目标的 1.6 倍；参与产品的销售额 205 万，守住了去年的水平。',
+   good:['一次视频一次投稿，门槛低，提交的人里 91% 过审','排行榜带来回访，投票的人里 38% 来了两次以上','三个站一起做，加拿大和澳洲贡献了 17% 的投稿'],
+   bad:['1 月底下单的人来不及，约 12% 的合格订单没赶上 2/28 的提交截止','站外流量投票少，票主要来自站内和邮件','种子视频上线第一天只有 4 条，排行榜前三天是空的'],
+   why:['提交截止沿用了 2/28，没有按最晚收货日往后留时间','投票入口只在活动页，后来才加进发货邮件','种子视频的授权谈得晚'],
+   lessons:[['机制','提交截止要按最晚收货日往后留两周'],['流量','参与入口放进发货邮件和首页，不只放活动页'],['准备','种子内容提前两周拿到授权']],
+   next:'母亲节如果带内容玩法，先把种子内容备好；入口铺到首页和邮件。',
+   todos:[['规则页补「最晚收货日」的说明','客服','2/20','已完成'],['获奖视频的授权签完，用在产品页','法务','3/31','进行中'],['新年复盘会','站点运营','2/18','已完成']],
+   ai:[['做对了什么','一次投稿一次完成的低门槛设计有效，91% 的投稿过审；排行榜让页面有回访。'],['没做好什么','1 月底下单的人来不及投稿；种子内容不足，排行榜前三天是空的。'],['原因','提交截止没有按收货周期算；种子视频授权晚；投票入口单一。'],['对下一档的建议','截止日往后留两周；种子内容提前两周到位；入口铺到发货邮件和首页。']],
+   mech:[['提交一次视频','合格订单 1,240 单','提交 374 人','过审 341 条','完成礼 341 份','留。截止日往后留两周'],['排行榜和投票','活动页会话 96,000','投票的人 9,860','有效票 48,200','奖金 10,000','留。入口铺到邮件和首页'],['三个站一起做','加拿大、澳洲订单 210 单','投稿 58 条','占投稿 17%','运费和汇率差 300','留。两地的法务提前过']],
+   phases:[['投稿期 1/12–1/31','41,600','4.8%','196','$73,100'],['投票期 2/1–2/28','54,400','3.1%','—','—']],
+   reportTitle:'2027 年 1 月｜新年运动挑战｜复盘报告',
+   report:[['概览','做对了：低门槛的一次投稿和排行榜回访。没做好：截止日太紧、种子内容不足。下一步：截止往后留两周，种子内容提前备。'],['一、目标和基线','主指标有效投稿 300 条，护栏参与产品销售额不低于去年 198 万。'],['二、结果总览','投稿 341 条，达成 114%；投票 48,200；参与产品销售额 205 万。'],['三、分阶段和来源','投稿期和投票期两段；三个站的投稿占比。'],['四、机制复盘','投稿、排行榜和投票、三个站一起做，三个机制的数和去留。'],['五、页面数据','排行榜板块触达率 72%，投票按钮点击率 38%；手机端占 81%。'],['六、问题和归因','截止日太紧、种子内容不足、投票入口单一，三条。'],['七、后续动作','三条，见备注表的后续动作。']]}
+ },
+ md2027:{pace:1.0,
+  kpi:{primary:'sales',guard:['margin','refund'],vals:{
+   sales:{last:2150000,target:2300000,full:2412000},orders:{last:10910,target:11600,full:12040},aov:{last:197,target:198,full:200},newc:{last:57,target:59,full:60},
+   share:{last:18,target:21,full:22},sess_in:{last:59800,target:65000,full:67400},sess_out:{last:26100,target:27000,full:27600},cvr_in:{last:6.3,target:6.6,full:6.8},cvr_out:{last:1.5,target:1.5,full:1.6},atr:{last:12.6,target:13.5,full:13.9},
+   m1:{name:'礼盒销量',def:'礼盒的销量',src:'经营看板',unit:'num',add:1,last:1420,target:1800,full:1930},
+   m2:{name:'满赠触发率',def:'触发满赠的订单 ÷ 全部订单',src:'订单明细',unit:'pct',add:0,last:18,target:22,full:23},
+   m3:{name:'清仓销售额',def:'并入的清仓 SKU 的销售额',src:'活动页看板',unit:'money',add:1,last:0,target:120000,full:131000},
+   ad_cost:{last:168000,target:175000,full:172000},roas:{last:3.0,target:3.2,full:3.3},refund:{last:4.6,target:4.2,full:4.0,dir:'down'},site_sales:{last:2150000,target:2280000,full:2390000},margin:{last:17.8,target:19,full:19.3}}},
+  budget:[['广告追加预算','流量',30000,0],['礼盒包装','赠品',10000,2300],['赠品','赠品',6000,0],['素材','人力',4000,0]],
+  model:{days:21,base:100000,lift:14,margin:19,ad:30000,other:20000},
+  pending:['礼盒里放哪三件小件，找品类运营，阻塞价格定稿','延保要不要作为满赠的门槛，找财务','加拿大站要不要同步，找区域站的同事'],
+  lessons:['ls_sp1','ls_sp2','ls_sp3','ls_ny2'],
+  team:[['站点运营','方案、活动页、主题文案'],['品类运营','礼盒组合、参与产品、价格'],['广告','预算分配，直投单品页'],['设计开发','首页主图、礼盒和满赠版块'],['客服','满赠和延保的口径']],
+  briefTitle:'2027 年 5 月｜母亲节｜Brief（草稿）',
+  brief:[['一句话','送妈妈一个好习惯。礼盒加满赠，不降价，不比价。'],['一、背景和目标','母亲节送礼。目标是礼盒和大单品，主指标净销售额 230 万，护栏毛利率 19%、退款率 4.2%。'],['二、机制和规则','礼盒三件小件加一件核心产品。满 299 送延保。春促剩下的两款清仓品并入。价格不低于春促。'],['三、页面和素材','礼盒放首屏，主推品其次，满赠版位第三，清仓板块最后。首页主图 4/26 换。'],['四、流量和节奏','站内靠首页和购物车推荐。广告直投单品页。4/26、5/9 两封邮件。'],['五、分工和节点','站点运营出方案和页面，品类定礼盒和价格，4/12 价格定稿，4/19 客服口径。'],['六、预算和测算','活动投入 5 万：广告追加 3 万，礼盒包装 1 万，赠品 0.6 万，素材 0.4 万。'],['七、风险和待定','风险是礼盒组合定不下来会拖价格。待定三项，见待定项。']],
+  briefExtra:'',advice:'',qa:'',alerts:[],log:[],
+  retro:null}
+};
+
+/* ---------- 生成每一档的示例数据 ---------- */
+function genData(p){
+ const r=rng(hash(p.id)),H=HERO[p.id]||{},n=p.nodes,s=dnum(n['上线']),e=dnum(n['结束']),days=Math.round(e-s)+1;
+ const base={S:150000,A:105000,B:98000}[p.level]*(0.95+r()*0.1),lift={S:1.55,A:1.14,B:1.05}[p.level];
+ let cur=[],last=[];
+ for(let i=0;i<days;i++){const f=1+0.12*Math.sin(i/2.6)+(i%7>=5?0.07:0)+(r()-0.5)*0.14;const v=base*lift*f;cur.push(v);last.push(v/(1+(lift-1)*0.35+0.04)*(0.95+r()*0.1));}
+ const type=p.types.find(t=>CUSTOM[t])||'折扣';
+ const cust=CUSTOM[type].map((c,i)=>{const k='m'+(i+1);return [k,c];});
+ const k={sales:{last:Math.round(sum(last)),target:0,full:Math.round(sum(cur))}};
+ k.sales.target=Math.round(k.sales.last*1.08);
+ const aov=192+r()*24;
+ k.orders={last:Math.round(k.sales.last/aov),target:0,full:Math.round(k.sales.full/aov)};k.orders.target=Math.round(k.orders.last*1.07);
+ k.aov={last:Math.round(aov*0.97),target:Math.round(aov),full:Math.round(aov)};
+ k.newc={last:55+r()*5,target:60,full:58+r()*5};
+ k.share={last:14+r()*6,target:20,full:18+r()*7};
+ k.sess_in={last:Math.round(k.sales.last/36),target:0,full:Math.round(k.sales.full/37)};k.sess_in.target=Math.round(k.sess_in.last*1.08);
+ k.sess_out={last:Math.round(k.sess_in.last*0.43),target:0,full:Math.round(k.sess_in.full*0.43)};k.sess_out.target=Math.round(k.sess_out.last*1.04);
+ k.cvr_in={last:5.6+r()*1.2,target:6.7,full:6.2+r()*1.2};k.cvr_out={last:1.1+r()*0.5,target:1.4,full:1.1+r()*0.5};k.atr={last:11+r()*3,target:13.5,full:12+r()*3};
+ cust.forEach(([id,c])=>{const unit=c[3],add=c[4];let full;
+  if(c[0]==='客单价提升'){k[id]={name:c[0],def:c[1],src:c[2],unit,add,last:4,target:9,full:Math.max(9,Math.round(k.aov.full-k.aov.last)+8)};return;}
+  if(unit==='money')full=k.sales.full*(0.12+r()*0.1);else if(unit==='pct')full=8+r()*9;else if(unit==='x')full=3+r()*8;else full=k.orders.full*(0.12+r()*0.1);
+  let lastV=unit==='pct'||unit==='x'?full*(0.85+r()*0.1):Math.round(full*0.9);
+  k[id]={name:c[0],def:c[1],src:c[2],unit,add,last:lastV,target:0,full:unit==='money'||unit==='num'?Math.round(full):full};
+  k[id].target=unit==='pct'||unit==='x'?Math.round(k[id].full*1.05*10)/10:Math.round(k[id].full*0.95);});
+ k.ad_cost={last:Math.round(k.sales.last*0.075),target:0,full:Math.round(k.sales.full*0.074)};k.ad_cost.target=Math.round(k.ad_cost.last*1.05);
+ k.roas={last:2.7+r()*0.4,target:3.2,full:2.9+r()*0.5};
+ k.refund={last:4.2+r()*0.8,target:4.5,full:3.9+r()*0.5,dir:'down'};
+ k.site_sales={last:Math.round(k.sales.last*0.99),target:0,full:Math.round(k.sales.full*1.0)};k.site_sales.target=Math.round(k.site_sales.last*1.06);
+ k.margin={last:16.5+r()*2,target:18,full:17.5+r()*2};
+ /* 目标定在实际的九成五左右：多数达成，个别差一点 */
+ const near=(id,f,dec)=>{if(k[id])k[id].target=+(k[id].full*f).toFixed(dec||0);};
+ near('sales',0.95);near('orders',0.95);near('aov',1.01);near('newc',0.975);near('share',0.93);near('sess_in',0.94);near('sess_out',0.95);near('cvr_in',0.95,1);near('cvr_out',1.08,1);near('atr',1.04,1);
+ cust.forEach(([id])=>near(id,0.94,k[id].unit==='pct'||k[id].unit==='x'?1:0));
+ near('ad_cost',1.04);k.ad_cost.dir='down';near('roas',0.95,1);near('refund',1.07,1);near('site_sales',0.96);near('margin',0.96,1);
+ ['margin','refund'].forEach(id=>{k[id].target=Math.round(k[id].target*2)/2;});
+ Object.keys(k).forEach(id=>{const x=k[id];if(x.unit==='money'||id==='sales'||id==='site_sales'||id==='ad_cost'){['last','target','full'].forEach(f=>{x[f]=x[f]>=5000?Math.round(x[f]/500)*500:Math.round(x[f]);});}});
+ const Hk=H.kpi||{};Object.keys(Hk.vals||{}).forEach(id=>{k[id]=Object.assign({},k[id],Hk.vals[id]);});
+ if(H.kpi){const c1=k.sales.full/sum(cur);cur=cur.map(x=>x*c1);const c2=k.sales.last/sum(last);last=last.map(x=>x*c2);}
+ /* 各维度的明细表 */
+ const orderCount=Math.round(k.orders.full);
+ const secNames=(SECS[type]||SECS['折扣']);
+ const secs=secNames.map(x=>{const units=Math.round(orderCount*k.share.full/100*x[1]/100*1.6);return [x[0],units,units*k.aov.full];});
+ const sku=SKUS.map((s,i)=>{const units=Math.round(orderCount*(0.3-i*0.05)*(0.9+r()*0.2));return [s,units,Math.round(units*(0.78+r()*0.3))];});
+ const buy=Math.round(k.sess_in.full*k.cvr_in.full/100+k.sess_out.full*k.cvr_out.full/100);
+ const users=[['未购用户',Math.round(k.sess_in.full+k.sess_out.full-buy)],['活动中购买用户',buy],['活动前已购用户',Math.round(buy*0.16)]];
+ const sessT=k.sess_in.full+k.sess_out.full;
+ const src=[['站内跳转',k.sess_in.full],['站外来源',k.sess_out.full]];
+ const dev=[['iOS',0.55],['Android',0.24],['Windows',0.11],['Mac OS',0.08],['其他',0.02]].map(x=>[x[0],Math.round(sessT*x[1])]);
+ const ads=[['Google',0.62],['Facebook',0.33],['Bing',0.05]].map(x=>[x[0],Math.round(k.ad_cost.full*x[1])]);
+ /* 主指标、护栏、活动投入、测算假设、AI 的建议、预警和过程记录：手写的档用自己的，其余的按数生成 */
+ const primary=(H.kpi&&H.kpi.primary)||'sales',guard=(H.kpi&&H.kpi.guard)||['margin','refund'];
+ const adBudget=Math.round(k.ad_cost.target*0.1/500)*500,gift=Math.round(k.sales.target*0.003/500)*500;
+ const ended=stageOf(p)==='done'||stageOf(p)==='retro'||stageOf(p)==='late';
+ const budget=H.budget||[['广告追加预算','流量',adBudget],['赠品','赠品',gift],['素材制作','人力',3000],['机动','人力',1000]].map(x=>[x[0],x[1],x[2],ended?Math.round(x[2]*(0.93+r()*0.12)):0]);
+ const model=H.model||{days,base:Math.round(k.site_sales.last/days),lift:Math.max(3,Math.round((k.sales.target/k.sales.last-1)*100)),margin:k.margin.target,ad:adBudget,other:gift+4000};
+ const advice=(H.advice!==undefined&&H.advice!=='')?H.advice:(k.cvr_out.full<k.cvr_out.target?'站外会话的转化率低于目标，看一下广告的落地页。':'节奏正常，保持观察；下一个动作按节点走。');
+ const alerts=H.alerts&&H.alerts.length?H.alerts:[[k.cvr_out.full<k.cvr_out.target?'注意':'正常',k.cvr_out.full<k.cvr_out.target?'站外会话的转化率 '+k.cvr_out.full.toFixed(1)+'%，低于目标 '+k.cvr_out.target.toFixed(1)+'%。':'主指标进度正常，护栏没有越线。']];
+ const log=H.log&&H.log.length?H.log:[[md(ymd(s)),'动作','活动上线，首页主图和公告栏切换','—','站点运营'],[md(ymd(s+2)),'动作','站外广告按计划加预算','活动页会话 +9%','广告']];
+ return {days,start:s,cur,last,k,primary,guard,budget,model,advice,alerts,log,type,secs,sku,users,src,dev,ads,buy,sessT};
+}
+const data=(p)=>genData(p);
+/* 已结束但没有手写复盘的档：按数生成一套 */
+function genRetro(p,d){
+ const k=d.k,pr=k[d.primary],pu=pr.unit||M[d.primary].unit,ach=pr.full/pr.target,yoy=k.sales.full/k.sales.last-1;
+ const okc=k.cvr_out.full>=k.cvr_out.target,okr=k.refund.full<=k.refund.target,okm=k.margin.full>=k.margin.target;
+ const miss=Object.keys(M).filter(id=>{const x=k[id];if(M[id].g==='专属'&&!x.name)return false;return x.dir==='down'?x.full>x.target:x.full<x.target;}).map(id=>x0(k,id));
+ function x0(kk,id){return kk[id].name||M[id].name;}
+ const badTxt=miss.length?miss.slice(0,2).map(n=>n+'没到目标').join('；'):'所有指标都达成了';
+ const LM={'折扣':[['机制','折扣码分档，主推码的核销率最高'],['准备','价格冻结要比素材上线早一周']],'礼赠':[['机制','满赠门槛设在客单价上方三成，触发率最高'],['流量','购物车推荐是连带的主要来源']],'新品':[['机制','新品配延保，转化率高于裸机'],['页面','新品板块放首屏，点击率最高']],'清仓':[['流量','清仓品要在产品页和购物车加入口'],['机制','清仓直降限量，后期要有新入口']],'打卡挑战':[['机制','一次投稿一次完成，门槛低'],['流量','参与入口放进发货邮件和首页']],'定金券':[['机制','定金券的撬动比高，预热期就要铺开'],['准备','发码和售后要事先安排']]};
+ const lessons=LM[d.type]||LM['折扣'];
+ const why=['站外广告的落地页和单品意图不匹配，直接落地的下单率低','邮件只发了两封，节奏偏后','上线前两天素材才齐，首页入口上得晚'];
+ const h1=Math.round(d.days/2),dl=dnum(p.nodes['复盘截止']);
+ const R={conclusion:(d.primary==='sales'?`净销售额 ${money(k.sales.full)}，完成目标的 ${(ach*100).toFixed(1)}%`:`${pr.name||M[d.primary].name} ${show(pu,pr.full)}，完成目标的 ${(ach*100).toFixed(1)}%；净销售额 ${money(k.sales.full)}`)+`，比去年同期${yoy>=0?'高':'低'} ${Math.abs(yoy*100).toFixed(1)}%。活动页贡献比 ${k.share.full.toFixed(0)}%。`,
+  good:[ach>=1?'主指标达成':'护栏守住',`活动页贡献比 ${k.share.full.toFixed(0)}%，去年同期 ${k.share.last.toFixed(0)}%`,okm?`毛利率 ${k.margin.full.toFixed(1)}%，在目标线上`:`客单价 ${money(k.aov.full)}，高于去年同期`],
+  bad:miss.length?miss.slice(0,2).map(n=>`${n}没到目标`):['所有指标都达成了'],
+  why,lessons,next:'下一档筹备时带上这两条，在 Brief 的「风险和待定」里逐条过。',
+  todos:[[`${p.name}复盘会`,'站点运营',md(ymd(dl)),'已完成'],[okc?'主推品的详情页补素材':'站外广告的落地页改成单品页','广告',md(ymd(dl+7)),'进行中']],
+  ai:[['做对了什么',`主指标${ach>=1?'达成':'没达成'}，活动页贡献比 ${k.share.full.toFixed(0)}%，站内会话 ${fmt(k.sess_in.full)}。`],['没做好什么',badTxt+'。'],['原因',why.join('；')+'。'],['对下一档的建议','下一档筹备时带上这两条，在 Brief 的「风险和待定」里逐条过。']],
+  mech:[[TYPE_NAME[d.type]||'主机制','参与 '+fmt(Math.round(k.orders.full*0.62)),'完成 '+fmt(Math.round(k.orders.full*0.44)),'出单 '+money(Math.round(k.sales.full*0.58/500)*500),'让利 '+money(Math.round(k.sales.full*0.05/500)*500),'留，细节再看']],
+  phases:[[`前半程 ${md(ymd(d.start))}–${md(ymd(d.start+h1-1))}`,fmt(Math.round(k.sess_in.full*0.48)),(k.cvr_in.full*0.9).toFixed(1)+'%',fmt(Math.round(k.orders.full*0.46/h1)),money(Math.round(k.sales.full*0.46/h1))],[`后半程 ${md(ymd(d.start+h1))}–${md(ymd(d.start+d.days-1))}`,fmt(Math.round(k.sess_in.full*0.52)),(k.cvr_in.full*1.1).toFixed(1)+'%',fmt(Math.round(k.orders.full*0.54/(d.days-h1))),money(Math.round(k.sales.full*0.54/(d.days-h1)))]],
+  reportTitle:`${p.name}｜复盘报告`,
+  report:[['概览',`做对了：${ach>=1?'主指标达成':'护栏守住'}。没做好：${okc?'主推品转化率偏低':'站外会话转化率偏低'}。下一步：${lessons[0][1]}。`],['一、目标和基线',`主指标 ${pr.name||M[d.primary].name} ${show(pu,pr.target)}，去年同期 ${show(pu,pr.last)}。`],['二、结果总览',`净销售额 ${money(k.sales.full)}，比去年同期${yoy>=0?'高':'低'} ${Math.abs(yoy*100).toFixed(1)}%；活动页贡献比 ${k.share.full.toFixed(0)}%。`],['三、分阶段和来源','后半程的日均订单高于前半程；站内跳转的下单率高于站外落地。'],['四、机制复盘','机制的参与、完成、让利和去留，见上表。'],['五、页面数据','移动端占活动页流量约八成，下单率低于桌面端。'],['六、问题和归因',why.join('；')+'。'],['七、后续动作','两条，见后续动作表。']]};
+ return R;
+}
+
+/* ---------- 页面外壳 ---------- */
+const main=$('main');
+const srcTag=(s)=>s?`<span class="src ${s==='自动'?'auto':s==='AI'?'ai':'hand'}">${s}</span>`:'';
+function topbar(extra){
+ return `<div class="stick"><header class="topbar"><a class="brand" href="#/calendar">活动策划看板<span>演示版 · 数据为示例</span></a><div class="acts">${extra||''}<label class="todaypick">演示日期 <input type="date" id="demo-today" value="${TODAY}"></label>${QUICK.map(q=>`<button class="btn ghost sm${TODAY===q[0]?' on':''}" type="button" data-day="${q[0]}">${q[1]}</button>`).join('')}<button class="btn ghost" type="button" onclick="window.print()">打印 / 存 PDF</button></div></header></div>`;
+}
+
+/* ---------- 入口 ---------- */
+const MZ=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+const ME=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const YEARS=[{y:2026,months:[12],note:'只放 12 月的圣诞，和 2027 的新年连着看'},{y:2027,months:[1,2,3,4,5,6,7,8,9,10,11,12],note:''},{y:2028,months:[],note:'还没排。档期写进表里就出现在这里',empty:true}];
+function monthEvents(y,m){
+ const m0=Date.UTC(y,m-1,1)/864e5,m1=Date.UTC(y,m,0)/864e5,out=[];
+ PLAN.forEach(p=>{const a=dnum(p.nodes['上线']),z=dnum(p.nodes['结束']);if(a>m1||z<m0)return;
+  out.push({p,range:(a<m0?'‹':md(ymd(a)))+' – '+(z>m1?'›':md(ymd(z)))});});
+ return out.sort((a,b)=>dnum(a.p.nodes['上线'])-dnum(b.p.nodes['上线']));
+}
+function monthCell(o,m){
+ const y=o.y,shown=o.months.includes(m),empty=!!o.empty;
+ const isToday=ymd(dnum(TODAY)).slice(0,7)===y+'-'+pad2(m);
+ const evs=shown&&!empty?monthEvents(y,m):[];
+ const body=evs.length?evs.map(e=>{const st=stageOf(e.p);return `<a class="ev${e.p.level==='B'?' lite':''}" href="#/c/${e.p.id}"><span class="evn">${esc(e.p.name)}<i>${e.p.level}</i><em class="${st==='live'?'live':(st==='late'?'late':'')}">${STAGE_NAME[st]}</em></span><span class="evd">${e.range}</span></a>`;}).join('')
+  :`<span class="ev empty">${empty?'待排':(shown?'这个月没排活动':'不放')}</span>`;
+ return `<div class="cell${shown&&!empty?'':' off'}${isToday?' today':''}"><div class="rings">${'<i></i>'.repeat(4)}</div><div class="mtop"><div class="mnum">${m}</div><div class="mname"><b>${MZ[m-1]}</b><span>${ME[m-1]}</span></div></div><div class="evs">${body}</div></div>`;
+}
+function band(o){
+ const cnt={};PLAN.forEach(p=>{if(ymd(dnum(p.nodes['上线'])).slice(0,4)!==String(o.y))return;const st=stageOf(p);cnt[st]=(cnt[st]||0)+1;});
+ const total=Object.keys(cnt).reduce((s,k)=>s+cnt[k],0);
+ const order=['prep','live','retro','done'];
+ const info=o.empty||!total?'':`<span>${total} 档</span>${order.filter(k=>cnt[k]).map(k=>`<span>${STAGE_NAME[k]} ${cnt[k]} 档</span>`).join('')}`;
+ return `<section class="band${o.empty||o.y!==2027?' off':''}" id="y${o.y}"><div class="ylabel"><b>${o.y}</b>${info}<span>${o.note}</span></div><div class="grid">${Array.from({length:12},(_,i)=>monthCell(o,i+1)).join('')}</div></section>`;
+}
+let curYear=2027;
+function renderCalendar(){
+ const n=new Date(TODAY+'T00:00:00Z');
+ main.className='calpage';
+ main.innerHTML=topbar()+
+  `<div class="calhead"><div class="todaycard"><div class="td">${n.getUTCDate()}</div><div class="tm">${n.getUTCFullYear()} 年 ${n.getUTCMonth()+1} 月</div></div><div><div class="k">MERACH 美国站</div><h1>活动日历</h1><p class="lead">一年一屏，十二个月各一格。格子里是活动，写着主题、时间和处在哪个阶段，点进去看全案、监测和复盘。</p></div></div>
+  <nav class="ynav"><button class="btn" type="button" data-nav="-1" aria-label="上一年">‹</button>${YEARS.map(o=>`<button class="btn ybtn${curYear===o.y?' on':''}" type="button" data-y="${o.y}">${o.y}</button>`).join('')}<button class="btn" type="button" data-nav="1" aria-label="下一年">›</button><span class="muted">按住鼠标左右拖，或者按键盘的左右键，一次翻一年</span></nav>
+  <div class="land" id="track">${YEARS.map(band).join('')}</div>
+  <div class="legend"><span>格子里每条是一档：名字、等级、阶段和时间</span><span>‹ › 表示活动从上个月延续过来，或到下个月</span><span>换个演示日期，阶段标签和默认打开的标签会跟着变</span></div>
+  <div class="foot">活动策划看板 演示版 · 页面上的数字和文字都是示例</div>`;
+ bindTrack();
+}
+function bindTrack(){
+ const track=$('track');if(!track||!track.addEventListener)return;
+ const rect=(el)=>el&&el.getBoundingClientRect?el.getBoundingClientRect():{left:0};
+ const leftOf=(el)=>rect(el).left-rect(track).left+track.scrollLeft;
+ const goYear=(y,smooth)=>{const s=$('y'+y);if(s&&track.scrollTo)track.scrollTo({left:leftOf(s),behavior:smooth?'smooth':'auto'});};
+ const setCur=(y)=>{curYear=y;main.querySelectorAll('.ybtn').forEach(b=>b.classList.toggle('on',+b.dataset.y===y));};
+ main.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{const i=YEARS.findIndex(o=>o.y===curYear)+(+b.dataset.nav);if(i>=0&&i<YEARS.length){setCur(YEARS[i].y);goYear(YEARS[i].y,true);}}));
+ main.querySelectorAll('.ybtn').forEach(b=>b.addEventListener('click',()=>{setCur(+b.dataset.y);goYear(+b.dataset.y,true);}));
+ let tick=0;
+ track.addEventListener('scroll',()=>{
+  if(tick||!window.requestAnimationFrame)return;
+  tick=window.requestAnimationFrame(()=>{tick=0;const x=rect(track).left+90;let hit=YEARS[0].y;YEARS.forEach(o=>{if(rect($('y'+o.y)).left<=x)hit=o.y;});if(hit!==curYear)setCur(hit);});
+  },{passive:true});
+ let drag=null,suppress=false;
+ track.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag={x:e.clientX,s:track.scrollLeft};});
+ track.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!suppress&&Math.abs(dx)>5){suppress=true;track.classList.add('grab');}if(suppress)track.scrollLeft=drag.s-dx;});
+ const end=()=>{drag=null;track.classList.remove('grab');};
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>track.addEventListener(ev,end));
+ track.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopPropagation();suppress=false;}},true);
+ track.addEventListener('dragstart',e=>e.preventDefault());
+ window.addEventListener('keydown',(e)=>{
+  if(document.querySelector('#track')!==track)return;
+  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  e.preventDefault();const i=YEARS.findIndex(o=>o.y===curYear)+(e.key==='ArrowRight'?1:-1);if(i>=0&&i<YEARS.length){setCur(YEARS[i].y);goYear(YEARS[i].y,true);}
+ });
+ track.goYear=goYear;
+}
+
+/* ---------- 活动页外壳 ---------- */
+const sec=(n,id,title,inner,src,cls)=>`<section class="sec ${cls||''}" id="${id}"><div class="sechead"><span class="num">${n}</span><h2>${title}</h2>${srcTag(src)}</div>${inner}</section>`;
+const rsec=(id,title,desc,inner,src)=>`<section class="rcard wide" id="${id}"><div class="rhead"><h3>${title}${srcTag(src)}</h3>${desc?`<p>${desc}</p>`:''}</div>${inner}</section>`;
+const fldCard=(f,v,solid)=>`<div class="card${solid?' solid':''}"><p class="fld">${f}</p><p>${esc(Array.isArray(v)?v.join('、'):v)}</p></div>`;
+function head(p,tab){
+ const st=stageOf(p),order=['prep','live','retro'],cur=st==='idle'?'':(st==='live'?'live':st==='prep'?'prep':'retro');
+ const t=dnum(TODAY);
+ const steps=order.map(s=>{const cls=s===cur?'cur':(order.indexOf(s)<order.indexOf(cur)?'past':'');const nm=s==='prep'?'筹备':s==='live'?'在线':(st==='done'?'已复盘':'复盘');
+  return `<li class="${s==='retro'&&st==='late'?'late':cls}"><i></i>${nm}${st==='late'&&s==='retro'?'（已过复盘截止）':''}</li>`;}).join('');
+ const tabs=[['plan','全案'],['live','监测'],['retro','复盘']].map(x=>`<a href="#/c/${p.id}/${x[0]}" class="${tab===x[0]?'on':''}">${x[1]}</a>`).join('');
+ const d=data(p);
+ return `<div class="stick">${topbar(`<a class="btn" href="#/calendar">← 回日历</a>`)}<div class="stepwrap"><ol class="steps">${steps}</ol></div><nav class="tabs">${tabs}<span class="why">现在处于「${STAGE_NAME[st]}」，默认打开「${{plan:'全案',live:'监测',retro:'复盘'}[DEFTAB[st]]}」</span></nav></div>
+  <div class="chead"><div class="k">${esc(p.types.join('、'))} · ${p.level} 级 · ${esc(p.sites.join('、'))} 站 · 页面负责人 ${esc(p.owner.join('、'))}</div><h1>${esc(p.name)}</h1><p class="claim">${esc(p.theme)}</p><div class="chips">${chip(STAGE_NAME[st],st==='live'||st==='done'?'solid':(st==='late'?'red':'gray'))}${chip('在线期 '+rangeText(p)+(p.nodes['正式开始']?'，正式 '+md(p.nodes['正式开始'])+' 开始':''),'gray')}${chip(st==='idle'||st==='prep'?'活动上线后开始有数':st==='live'?'数据更新至 '+ymd(t-1)+'（T-1）':'数据截至 '+md(p.nodes['结束'])+'（活动期）','gray')}</div></div>
+  <div class="srckey">${srcTag('自动')} 查询出的数${srcTag('AI')} 智能体生成，人确认过${srcTag('人工')} 人在表里填</div>`;
+}
+
+/* ---------- 全案 ---------- */
+const SOPF=['立项日期','Brief 定稿','价格定稿','客服口径','上线','正式开始','结束','复盘截止','复盘定稿'];
+function tabPlan(p){
+ const H=HERO[p.id]||{},d=data(p),k=d.k,t=dnum(TODAY),pr=d.primary;
+ const vals=(id)=>k[id]||{};
+ const u=(id)=>vals(id).unit||M[id].unit||'money';
+ const goal=(x)=>x.dir==='down'?'不高于 '+show(x.unit||'pct',x.target):'目标 '+show(x.unit||'pct',x.target);
+ const cust=['m1','m2','m3'].map(id=>vals(id)).filter(v=>v.name);
+ let out=sec('一','summary','一屏看懂',
+  `<div class="grid4">${fldCard('站内营销主题',p.theme,true)}${fldCard('上线 · 结束',rangeText(p)+(p.nodes['正式开始']?'，正式 '+md(p.nodes['正式开始'])+' 开始':''))}${fldCard('活动等级 · 活动类型',p.level+' 级 · '+p.types.join('、'))}${fldCard('站点 · 页面负责人',p.sites.join('、')+' 站 · '+p.owner.join('、'))}</div>
+   <div class="grid2" style="margin-top:12px">${fldCard('活动目标',p.goal)}${fldCard('主线策略',p.strategy)}</div><div class="grid2" style="margin-top:12px">${fldCard('活动内容',p.content)}${fldCard('对比期','去年同期 '+md(p.cmp[0])+' – '+md(p.cmp[1])+'；环比基线是 '+p.baseline)}</div>`,'自动','first');
+ const MEAN={'立项日期':'开始准备','Brief 定稿':'方案和测算定下来','价格定稿':'价格冻结，素材可以上线','客服口径':'客服和规则页对齐','上线':'首页、活动页、入口切换','正式开始':'预热结束，主机制上线','结束':'下线，走单确认','复盘截止':'之前出复盘','复盘定稿':'定稿日期填回底表'};
+ const sop=SOPF.filter(f=>p.nodes[f]).map(f=>{const due=dnum(p.nodes[f]);let cls='',st='待办';
+  if(f==='复盘定稿'){if(t>=due){cls='done';st='已定稿';}else{st='计划';}}
+  else if(t>due){cls='done';st='已完成';}
+  else if(t>due-7){cls='soon';st='一周内';}
+  return `<li class="${cls}"><b>${f}</b><span>${md(ymd(due))}</span><span class="st">${st}</span><span class="st">${MEAN[f]}</span></li>`;}).join('');
+ out+=sec('二','nodes','节点',`<ul class="sop">${sop}</ul>`,'自动');
+ out+=sec('三','target','目标和衡量',`<div class="grid3">
+   <div class="card solid"><div class="k">主指标 · ${esc(vals(pr).name||M[pr].name)}</div><p style="font-size:22px;font-weight:600">${show(u(pr),vals(pr).target)}</p><p class="muted" style="font-size:12px;margin-top:4px">去年同期 ${show(u(pr),vals(pr).last)}</p></div>
+   <div class="card"><div class="k">护栏</div>${list(d.guard.map(g=>`${esc(vals(g).name||M[g].name)}，${goal(vals(g))}`),'ul')}</div>
+   <div class="card"><div class="k">专属指标</div>${list(cust.map(v=>`${esc(v.name)}，目标 ${show(v.unit,v.target)}`),'ul')}</div></div>
+  <h3 class="sub">专属指标的口径</h3>${table(['指标','口径','取数','目标'],cust.map(v=>[esc(v.name),esc(v.def),esc(v.src),show(v.unit,v.target)]))}`,'自动');
+ const brief=H.brief||[['一句话',p.strategy],['一、背景和目标',p.goal+'。主指标 '+esc(vals(pr).name||M[pr].name)+' '+show(u(pr),vals(pr).target)+'。'],['二、机制和规则',p.strategy],['三、页面和素材',p.content],['四、流量和节奏','站内靠首页和产品页入口；广告；邮件'],['五、分工和节点','节点以底表为准'],['六、预算和测算','见下面的预算和测算'],['七、风险和待定','待定项见备注表']];
+ out+=sec('四','brief','Brief 文档',`<div class="doc"><div class="doch"><span class="docico">文</span><b>${esc(H.briefTitle||('2027 年｜'+p.name+'｜Brief'))}</b><span class="mute">飞书文档 · 嵌入显示</span><span class="btn ghost sm">在飞书中打开</span></div><div class="docb">${brief.map(x=>`<h4>${esc(x[0])}</h4><p>${esc(x[1])}</p>`).join('')}</div></div><p class="note">策划正文只在 Brief 里写一份。看板嵌入显示，AI 复盘时也读它。</p>`,'人工');
+ out+=sec('五','budget','预算和测算',budgetBlock(p),'人工');
+ out+=sec('六','pending','待定项',(H.pending&&H.pending.length)?list(H.pending.map(x=>`<span class="mute" style="display:inline-block;min-width:120px">待定</span>${esc(x)}`),'ul'):'<p class="muted" style="margin:0">没有待定项。</p>','人工');
+ const ls=(H.lessons||[]).map(lessonById).filter(Boolean);
+ out+=sec('七','lessons','带上的经验',ls.length?`<p class="muted" style="margin:0 0 10px">从经验库里按这一档的类型挑出来的，筹备时逐条过。</p><div class="mechs">${ls.map(lessonCard).join('')}</div>`:'<p class="muted" style="margin:0">经验库里还没有和这一档相关的结论。</p>','AI');
+ out+=sec('八','team','分工',H.team?table(['角色','做什么'],H.team):`<p class="muted" style="margin:0">分工写在 Brief 的「五、分工和节点」里。</p>`,'人工');
+ return out+`<div class="foot">活动策划看板 演示版 · 数字和文字都是示例</div>`;
+}
+function budgetBlock(p){
+ const d=data(p),m=d.model;
+ const bt=d.budget&&d.budget.length?table(['项目','类型','预算','实际'],d.budget.map(x=>[x[0],x[1],money(x[2]),money(x[3])])):'';
+ if(!m)return (bt||'<p class="muted" style="margin:0">预算明细在备注表里填。</p>');
+ if(m.type==='funnel')return bt+`<h3 class="sub">测算，假设可以直接改</h3><div class="calc"><div class="card"><div class="k">假设</div>
+   <label>1 月参与产品订单数<input id="in-orders" type="number" value="${m.orders}" min="0" step="50"></label>
+   <label>投稿率 %<input id="in-join" type="number" value="${m.join}" min="0" max="100" step="1"></label>
+   <label>过审率 %<input id="in-pass" type="number" value="${m.pass}" min="0" max="100" step="1"></label>
+   <label>投票参与率 %<input id="in-vote" type="number" value="${m.vote}" min="0" max="100" step="1"></label>
+   <label>参与产品客单价 $<input id="in-aov" type="number" value="${m.aov}" min="0" step="10"></label>
+   <label>参与产品毛利率 %<input id="in-margin" type="number" value="${m.margin}" min="0" max="100" step="1"></label>
+   <label>活动投入 $<input id="in-budget" type="number" value="${m.budget}" min="0" step="500"></label>
+  </div><div class="card"><div class="k">产出</div><div class="kpis">
+   <div class="kpi"><b id="o-entries"></b><span>有效投稿</span></div><div class="kpi"><b id="o-voters"></b><span>投票人数</span></div><div class="kpi"><b id="o-votes"></b><span>投票数</span></div>
+   <div class="kpi"><b id="o-cpe"></b><span>每条投稿的成本</span></div><div class="kpi"><b id="o-reach"></b><span>估算看到排行榜的人</span></div>
+  </div><ul class="flags" id="o-flags"></ul></div></div>`;
+ return bt+`<h3 class="sub">测算，假设可以直接改</h3><div class="calc"><div class="card"><div class="k">假设</div>
+   <label>活动天数<input id="in-days" type="number" value="${m.days}" min="1" step="1"></label>
+   <label>基期日均净销售额 $<input id="in-base" type="number" value="${m.base}" min="0" step="10000"></label>
+   <label>预期增幅 %<input id="in-lift" type="number" value="${m.lift}" min="-100" step="1"></label>
+   <label>毛利率 %<input id="in-margin" type="number" value="${m.margin}" min="0" max="100" step="1"></label>
+   <label>广告追加预算 $<input id="in-ad" type="number" value="${m.ad}" min="0" step="1000"></label>
+   <label>其他投入 $<input id="in-other" type="number" value="${m.other}" min="0" step="1000"></label>
+   <div class="presets"><span class="k">情景</span><button class="btn" type="button" data-preset="low">保守</button><button class="btn on" type="button" data-preset="base">基准</button><button class="btn" type="button" data-preset="high">乐观</button></div>
+  </div><div class="card"><div class="k">产出</div><div class="kpis">
+   <div class="kpi"><b id="o-sales"></b><span>预计净销售额</span></div><div class="kpi"><b id="o-inc"></b><span>预计增量</span></div><div class="kpi"><b id="o-gp"></b><span>增量的毛利</span></div>
+   <div class="kpi"><b id="o-cost"></b><span>总投入</span></div><div class="kpi"><b id="o-net"></b><span>净贡献</span></div><div class="kpi"><b id="o-ratio"></b><span>增量销售额 ÷ 投入</span></div>
+  </div><ul class="flags" id="o-flags"></ul><div class="k" style="margin-top:14px">盈亏平衡</div><p id="o-be" style="margin:0"></p></div></div>
+  <p class="note">基期日均、增幅、毛利率都是示例值，立项时换成实际数。活动投入不含平时的广告花费，只算为这一档多花的。</p>`;
+}
+function bindCalc(p){
+ const m=data(p).model;if(!m)return;
+ const v=(id)=>parseFloat($(id).value)||0;
+ if($('o-entries')&&$('o-entries').textContent!==undefined&&$('in-orders')){
+  const run=()=>{const orders=v('in-orders'),join=v('in-join')/100,pass=v('in-pass')/100,vote=v('in-vote')/100,budget=v('in-budget');
+   const subs=Math.round(orders*join),entries=Math.round(subs*pass),voters=Math.round(entries*6.5*vote+entries*3),votes=Math.round(voters*4.9);
+   $('o-entries').textContent=fmt(entries);$('o-voters').textContent=fmt(voters);$('o-votes').textContent=fmt(votes);
+   $('o-cpe').textContent=entries>0?money(budget/entries):'—';$('o-reach').textContent=fmt(voters*2.2);
+   $('o-flags').innerHTML=`<li class="${entries>=300?'ok':''}">${entries>=300?'投稿够 300 条的目标':'投稿不到 300 条，要加约稿或放宽门槛'}</li><li class="${votes>=30000?'ok':''}">${votes>=30000?'投票够 3 万的目标':'投票不到 3 万，要加投票入口'}</li>`;};
+  main.querySelectorAll('.calc input').forEach(i=>i.addEventListener('input',run));run();return;
+ }
+ if(!$('o-sales')||!$('in-days'))return;
+ const PRE={low:Math.max(2,m.lift-6),base:m.lift,high:m.lift+8};
+ const run=()=>{
+  const days=v('in-days'),base=v('in-base'),lift=v('in-lift')/100,margin=v('in-margin')/100,ad=v('in-ad'),other=v('in-other');
+  const plain=base*days,sales=plain*(1+lift),inc=sales-plain,gp=inc*margin,cost=ad+other,net=gp-cost;
+  $('o-sales').textContent=money(sales);$('o-inc').textContent=(inc<0?'−':'+')+money(Math.abs(inc));$('o-gp').textContent=money(gp);
+  $('o-cost').textContent=money(cost);$('o-net').textContent=(net<0?'−':'')+money(Math.abs(net));$('o-ratio').textContent=cost>0?(inc/cost).toFixed(1)+'×':'—';
+  const be=plain*margin>0?cost/(plain*margin):0;
+  $('o-flags').innerHTML=`<li class="${net>=0?'ok':''}">${net>=0?'增量毛利盖得住投入':'增量毛利盖不住投入'}</li>`;
+  $('o-be').textContent=`增幅要到 ${(be*100).toFixed(1)}%，增量毛利才等于投入。`;
+ };
+ main.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{$('in-lift').value=PRE[b.dataset.preset];main.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('on',x===b));run();}));
+ main.querySelectorAll('.calc input').forEach(i=>i.addEventListener('input',run));
+ run();
+}
+
+/* ---------- 监测 ---------- */
+function tickLabel(v){return v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1000)+'k';}
+function lineChart(cur,last,target,label){
+ const w=640,h=190,n=Math.max(1,cur.length),all=cur.concat(last,[target||0]);
+ const top=Math.max(1,Math.max.apply(null,all))*1.06,lo=Math.max(0,Math.min.apply(null,all.length?all:[0]))*0.8;
+ const X=i=>52+(w-66)*(n>1?i/(n-1):0),Y=v=>14+(h-42)*(1-(v-lo)/(top-lo));
+ const path=a=>a.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+ let ticks='';for(let k=0;k<=4;k++){const v=lo+(top-lo)*k/4;ticks+=`<line class="grid" x1="52" x2="${w-14}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="44" y="${Y(v)+4}" text-anchor="end">${label==='订单'?fmt(v):tickLabel(v)}</text>`;}
+ return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label||'净销售额'}每日走势">${ticks}<path class="area" d="M${X(0)},${Y(lo)} ${cur.map((v,i)=>`L${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('')} L${X(n-1)},${Y(lo)} Z"/><path class="ln last" d="${path(last)}"/><path class="ln cur" d="${path(cur)}"/><line class="ln tgt" x1="52" x2="${w-14}" y1="${Y(target||0)}" y2="${Y(target||0)}"/></svg><div class="lg"><span><i></i>今年</span><span><i class="last"></i>去年同期</span><span><i class="tgt"></i>每天的目标线</span></div>`;
+}
+function viewOf(p){
+ const st=stageOf(p),d=data(p),live=st==='live';
+ const elapsed=live?Math.min(d.days,Math.max(0,Math.round(dnum(TODAY)-1-d.start)+1)):d.days;
+ const pace=(HERO[p.id]&&HERO[p.id].pace)||1,frac=elapsed/d.days;
+ const val=(id)=>{const x=d.k[id]||{},o=Object.assign({},x);if(live&&elapsed>0&&(ADD[id]||x.add)){o.full=Math.round(x.full*frac*pace);o.last=Math.round(x.last*frac);}return o;};
+ return {st,live,elapsed,frac,val};
+}
+const diff=(a,b)=>a==null||b==null?'':(a>=b?'+':'−')+Math.abs(a-b).toFixed(1)+'pp';
+const c1=(x)=>x===''||x==null?'':(x>=0?'+':'−')+Math.abs(x).toFixed(1)+'%';
+const chg=(a,b)=>a&&b?(a/b-1)*100:'';
+function tabLive(p){
+ const d=data(p),H=HERO[p.id]||{},{st,live,elapsed,frac,val}=viewOf(p),pr=d.primary;
+ const unit=(id)=>{const x=val(id);return x.unit||M[id].unit;};
+ if(st==='idle'||st==='prep'||elapsed===0){
+  const first=elapsed===0&&live;
+  const cards=[pr].concat(d.guard).map((id,i)=>{const x=val(id);return `<div class="kcard ${i===0?'solid':''}"><div class="k">${i===0?'主指标':'护栏'} · ${esc(x.name||M[id].name)}</div><div class="big mute">${first?'今天上线':'上线后开始'}</div><div class="sub">目标 ${show(unit(id),x.target)}</div></div>`;}).join('');
+  return `<div class="banner">${first?'今天刚上线。当天的销售数还不全，明天开始有数，默认到 T-1。':`活动 ${md(p.nodes['上线'])} 上线。上线第二天开始有数，默认到 T-1。`}上线以后这一屏是：</div>`+
+   sec('一','kpi','核心指标',`<div class="kcards">${cards}</div><p class="muted" style="margin:0">主指标和护栏的进度条，下面是指标总表：口径、取数、去年同期、目标、实际、达成。</p>`,'自动','first')+
+   sec('二','ai','AI 解读','<p class="muted" style="margin:0">每天上午生成一条：发现了什么、为什么、建议做什么。人确认后才算定稿。下面可以直接问数据。</p>','AI')+
+   sec('三','rest','走势、转化、广告、专属指标、投入进度、预警、过程记录','<p class="muted" style="margin:0">今年和去年的每日走势；站点整体转化、主推品、活动页各板块、活动页用户、来源和设备；广告花费和 ROAS；这一档自己的三个专属指标；活动投入花了多少；预警；在线期记下的动作和异常。</p>','自动');
+ }
+ const cards=[pr].concat(d.guard).map((id,i)=>{const x=val(id),u=unit(id),done=x.target?x.full/x.target:0,add=!!(ADD[id]||x.add),la=live&&add;
+  return `<div class="kcard ${i===0?'solid':''}"><div class="k">${i===0?'主指标':'护栏'} · ${esc(x.name||M[id].name)}</div><div class="big">${show(u,x.full)}</div>
+   <div class="prog"><i style="width:${Math.min(100,done*100).toFixed(1)}%"></i>${la?`<b style="left:${(frac*100).toFixed(1)}%"></b>`:''}</div>
+   <div class="sub">目标 ${show(u,x.target)} · 完成 ${(done*100).toFixed(0)}%${la?` · 时间进度 ${(frac*100).toFixed(0)}%`:''}</div>
+   <div class="sub mute">去年同期 ${show(u,x.last)}${u==='pct'?`（${diff(x.full,x.last)}）`:''}${la?` · ${done>=frac?'<span class="up">领先时间进度</span>':'<span class="down">落后时间进度</span>'}`:''}</div></div>`;}).join('');
+ let rows='',g='';
+ GROUPS.forEach(gr=>{Object.keys(M).forEach(id=>{if(M[id].g!==gr)return;const x=val(id),u=unit(id);
+  if(gr==='专属'&&!x.name)return;
+  if(g!==gr){rows+=`<tr class="grp"><th colspan="7">${gr==='专属'?'本活动专属指标':'通用指标 · '+gr}</th></tr>`;g=gr;}
+  const role=id===pr?'主指标':d.guard.includes(id)?'护栏':'',add=!!(ADD[id]||x.add),done=x.target?x.full/x.target:0;
+  const ok=x.dir==='down'?x.full<=x.target:(live&&add?done>=frac:x.full>=x.target);
+  rows+=`<tr><th>${esc(x.name||M[id].name)}${role?` <span class="chip gray" style="font-size:10px;line-height:15px;padding:0 6px">${role}</span>`:''}</th><td class="mute">${esc(x.def||DEF[id][0])}</td><td class="mute">${esc(x.src||DEF[id][1])}</td><td class="n">${show(u,x.last)}</td><td class="n">${show(u,x.target)}</td><td class="n"><b>${show(u,x.full)}</b></td><td class="n">${x.target?((done*100).toFixed(0)+'% <span class="ok-ico '+(ok?'':'no')+'">'+(ok?'✓':'✗')+'</span>'):'—'}</td></tr>`;});});
+ const asof=ymd(live?dnum(TODAY)-1:dnum(p.nodes['结束']));
+ const p0=val(pr),u0=unit(pr),done0=p0.full/p0.target;
+ const briefText=`截至 ${md(asof)}，${esc(p0.name||M[pr].name)} ${show(u0,p0.full)}，完成目标的 ${(done0*100).toFixed(1)}%${live?`，时间进度 ${(frac*100).toFixed(0)}%`:''}。${H.briefExtra||''}`;
+ let out=(live?'':`<div class="banner">活动已经结束，这里是活动期的累计数。结论和经验见「复盘」标签。</div>`)+
+  `<p class="muted" style="margin:0 0 10px">对比：去年同期 ${md(p.cmp[0])} 到 ${md(p.cmp[1])} · 环比基线：${esc(p.baseline)} · 区间：<span class="chip gray">活动至今</span> <span class="chip gray soft">近 7 天</span> <span class="chip gray soft">近 14 天</span> <span class="chip gray soft">自定义</span></p>`;
+ out+=sec('一','kpi','核心指标',`<div class="kcards">${cards}</div>${tableHtml(['指标','口径','取数','去年同期','目标','实际','达成'],rows,'kpi-t')}`,'自动','first');
+ out+=rsec('ai','AI 解读',`${live?'每天 9:00 生成一条':'活动期间最后一条简报'}，人确认后才算定稿`,
+  `<div class="insight"><div class="ai-meta"><span class="pill">已确认 · ${esc(p.owner[0])} ${live?'09:12':'18:40'}</span><span>数据截至 ${md(asof)}</span><span>依据：指标总表、去年同期、目标值、备注表里的过程记录</span></div><p>${esc(briefText)}</p>${H.advice?`<p><b>建议：</b>${esc(H.advice)}</p>`:''}</div>
+   <div class="ask"><input id="q" placeholder="问数据，例如：活动页会话为什么跌？哪些渠道跌得最多？" aria-label="问数据"><button class="btn" type="button" id="ask">提问</button></div><div id="ans"></div>`,'AI');
+ const cur=d.cur.slice(0,elapsed),last=d.last.slice(0,elapsed);
+ out+=rsec('trend','每日走势','净销售额每天：今年、去年同期、目标线',lineChart(cur,last,val('sales').target/d.days),'自动');
+ const T2=(l,v,dl)=>`<div class="tile"><span class="tl">${l}</span><b>${v}</b>${dl?`<span class="dl ${String(dl).indexOf('+')===0?'up':(String(dl).indexOf('−')===0?'down':'')}">${dl}</span>`:''}</div>`;
+ const site=[['销量',fmt(val('orders').full),c1(chg(val('orders').full,val('orders').last))],['销售金额',money(val('sales').full),c1(chg(val('sales').full,val('sales').last))],['转化率',(val('cvr_in').full*0.31).toFixed(2)+'%',c1(chg(val('cvr_in').full,val('cvr_in').last))]];
+ const ordersCur=cur.map(x=>x/val('aov').full),ordersLast=last.map(x=>x/val('aov').last);
+ out+=`<div class="ghead" id="gconv">转化情况</div><div class="rgrid">${rsec('site','站点整体转化','区间内累计销量、销售金额、转化率及同比',`<div class="tiles">${site.map(x=>T2(x[0],x[1],x[2])).join('')}</div><h4>每日订单数</h4>${lineChart(ordersCur,ordersLast,val('orders').target/d.days,'订单')}`,'自动')}
+  ${rsec('mainsku','活动主推品转化','主推品的销量、销售额和转化率',`<div class="tiles">${T2('主推品销量',fmt(Math.round(val('orders').full*0.55)),'占全部订单的 55%')}${T2('主推品销售金额',money(Math.round(val('sales').full*0.57)))}${T2('主推品转化率',(val('cvr_in').full*0.52).toFixed(2)+'%')}</div><div style="margin-top:12px">${table(['SKU','本期','上期','同比'],d.sku.map(s=>[s[0],fmt(Math.round(s[1]*elapsed/d.days)),fmt(Math.round(s[2]*elapsed/d.days)),`<span class="${s[1]>=s[2]?'up':'down'}">${c1(chg(s[1],s[2]))}</span>`]))}</div>`,'自动')}</div>`;
+ const secs=d.secs,tot=sum(secs.map(x=>x[1]))||1,greys=['#111','#555','#8c8c8c','#c4c4c4'];
+ out+=rsec('pagemain','活动页各板块','按板块看销量占比',`<div class="stack">${secs.map((x,i)=>`<i style="width:${(x[1]/tot*100).toFixed(1)}%;background:${greys[i%4]}"></i>`).join('')}</div>${table(['板块','销量','占比','销售额'],secs.map(x=>[x[0],fmt(Math.round(x[1]*elapsed/d.days)),(x[1]/tot*100).toFixed(0)+'%',money(Math.round(x[2]*elapsed/d.days))]))}`,'自动');
+ const buy=Math.round(d.buy*elapsed/d.days),totU=Math.round(sum(d.users.map(x=>x[1]))*elapsed/d.days);
+ out+=rsec('users','访问活动页用户分类','活动期间按购买经历划分',table(['用户类型','用户数','占比','销量','销售额'],[['未购用户',fmt(totU-buy),(100*(totU-buy)/totU).toFixed(0)+'%','0','$0'],['活动中购买用户',fmt(buy),(100*buy/totU).toFixed(1)+'%',fmt(buy),money(buy*val('aov').full)],['活动前已购用户',fmt(Math.round(buy*0.16)),(100*buy*0.16/totU).toFixed(1)+'%',fmt(Math.round(buy*0.16*0.6)),money(Math.round(buy*0.16*0.6*val('aov').full))]]),'自动');
+ const mkSrc=(rows)=>rows.map((x,i)=>[x[0],fmt(Math.round(x[1]*elapsed/d.days)),i===0?val('cvr_in').full.toFixed(2)+'%':val('cvr_out').full.toFixed(2)+'%',fmt(Math.round(x[1]*elapsed/d.days*(i===0?val('cvr_in').full:val('cvr_out').full)/100))]);
+ out+=rsec('attr','活动页会话维度归因','单次会话内访问过活动页之后的转化，分页面来源和设备',`<h4>页面来源</h4>${table(['来源','会话','下单率','转化单数'],mkSrc(d.src))}<h4>设备</h4>${table(['设备','会话','占比'],d.dev.map(x=>[x[0],fmt(Math.round(x[1]*elapsed/d.days)),(x[1]/d.sessT*100).toFixed(0)+'%']))}`,'自动');
+ out+=`<div class="ghead" id="gad">广告数据</div>`+rsec('ad','广告','花费、转化和 ROAS，可以下钻到广告系列',`<div class="tiles">${T2('广告花费',money(val('ad_cost').full))}${T2('ROAS',val('roas').full.toFixed(2)+'×')}${T2('广告占销售额',((val('ad_cost').full/val('sales').full)*100).toFixed(1)+'%')}</div><div style="margin-top:12px">${table(['渠道','花费','占比','ROAS'],d.ads.map((x,i)=>[x[0],money(Math.round(x[1]*elapsed/d.days)),(x[1]/sum(d.ads.map(y=>y[1]))*100).toFixed(0)+'%',(val('roas').full*(1.08-i*0.22)).toFixed(2)+'×']))}</div>`,'自动');
+ out+=rsec('mech','专属指标','这一档自己的机制，每个一行',table(['指标','口径','去年同期','目标','实际'],['m1','m2','m3'].map(id=>val(id)).map(x=>[esc(x.name),esc(x.def),show(x.unit,x.last),show(x.unit,x.target),`<b>${show(x.unit,x.full)}</b>`])),'自动');
+ const bud=d.budget||[],bplan=sum(bud.map(x=>x[2])),bact=sum(bud.map(x=>x[3]));
+ out+=rsec('budget','投入进度','活动投入的预算和实际来自备注表',bud.length?`${table(['项目','类型','预算','实际','进度'],bud.map(x=>[x[0],x[1],money(x[2]),money(x[3]),`<div class="prog" style="margin:0"><i style="width:${x[2]?(x[3]/x[2]*100).toFixed(0):0}%"></i></div>`]))}<div class="tiles" style="margin-top:12px">${T2('总投入',money(bact),bplan?'预算 '+money(bplan)+'，花了 '+(bact/bplan*100).toFixed(0)+'%':'')}${T2('投入占销售额',((bact/Math.max(1,val('sales').full))*100).toFixed(1)+'%')}${T2('增量销售额 ÷ 投入',(Math.max(0,val('sales').full-val('sales').last)/Math.max(1,bact)).toFixed(1)+'×')}</div>`:'<p class="muted" style="margin:0">预算明细在备注表里填。</p>','人工');
+ const alerts=(d.alerts||[]).map(a=>`<li><span class="lv ${a[0]==='正常'?'ok':''}">${a[0]}</span><span>${esc(a[1])}</span></li>`).join('');
+ out+=rsec('alerts','预警','规则固定的三类（进度落后目标、护栏越线、数据断更），加上 AI 提的异常',`<ul class="alerts">${alerts}</ul>`,'自动');
+ out+=rsec('log','过程记录','在线期有事就记，在备注表里。复盘时直接当素材',(d.log||[]).length?table(['日期','类型','内容','影响','处理人'],d.log):'<p class="muted" style="margin:0">还没有记录。</p>','人工');
+ return out+`<div class="foot">活动策划看板 演示版 · 数字和文字都是示例</div>`;
+}
+
+/* ---------- 复盘 ---------- */
+function tabRetro(p){
+ const d=data(p),H=HERO[p.id]||{},st=stageOf(p),R=H.retro||genRetro(p,d),{val}=viewOf(p),pr=d.primary;
+ if(st==='idle'||st==='prep'||st==='live'){
+  return `<div class="banner">${st==='live'?`活动到 ${md(p.nodes['结束'])} 结束。`:`活动 ${md(p.nodes['上线'])} 才上线。`}结束后这一屏是：</div>`+
+   sec('一','rc','结论','备注表里的结论、做对了什么、没做好什么、原因分析，人写。','人工','first')+
+   sec('二','rs','结果总览','目标、去年同期、实际、达成，每一项打勾或打叉。','自动')+
+   sec('三','rp','分阶段和机制复盘','每个阶段一行；每个机制一行，留不留由人填。','自动')+
+   sec('四','ra','AI 复盘初稿','做对了什么、没做好什么、原因、对下一档的建议。人改成定稿。','AI')+
+   sec('五','rr','复盘报告','嵌入复盘报告文档。','人工')+
+   sec('六','rl','经验教训和后续动作','打上标签的结论进经验库，下一档筹备时带过去；后续动作记负责人和截止。','人工');
+ }
+ const open=st==='retro'||st==='late';
+ const unit=(id)=>{const x=val(id);return x.unit||M[id].unit;};
+ let rows='',g='';
+ GROUPS.forEach(gr=>{Object.keys(M).forEach(id=>{const x=val(id),u=unit(id);if(M[id].g!==gr||(gr==='专属'&&!x.name))return;
+  if(g!==gr){rows+=`<tr class="grp"><th colspan="5">${gr==='专属'?'本活动专属指标':'通用指标 · '+gr}</th></tr>`;g=gr;}
+  const ok=x.dir==='down'?x.full<=x.target:x.full>=x.target,role=id===pr?'主指标':d.guard.includes(id)?'护栏':'';
+  rows+=`<tr><th>${esc(x.name||M[id].name)}${role?` <span class="chip gray" style="font-size:10px;line-height:15px;padding:0 6px">${role}</span>`:''}</th><td class="n">${show(u,x.target)}</td><td class="n">${show(u,x.last)}</td><td class="n"><b>${show(u,x.full)}</b></td><td class="n">${x.target?((x.full/x.target)*100).toFixed(0)+'% <span class="ok-ico '+(ok?'':'no')+'">'+(ok?'✓':'✗')+'</span>':'—'}</td></tr>`;});});
+ const okN=(rows.match(/ok-ico "/g)||[]).length,noN=(rows.match(/ok-ico no"/g)||[]).length;
+ const T2=(l,v,dl)=>`<div class="tile"><span class="tl">${l}</span><b>${v}</b>${dl?`<span class="dl">${dl}</span>`:''}</div>`;
+ const bact=sum((d.budget||[]).map(x=>x[3]));
+ let out=st==='late'?`<div class="banner">已经过了复盘截止 ${md(p.nodes['复盘截止'])}，还没定稿。</div>`:(open?`<div class="banner">活动结束，复盘截止 ${md(p.nodes['复盘截止'])}。数已经接进来，结论、报告和后续动作由人补。</div>`:`<div class="banner">已复盘，${md(p.nodes['复盘定稿'])} 定稿。</div>`);
+ const wait='<p class="muted" style="margin:0">待填。负责人在备注表里写，看板直接显示。</p>';
+ out+=sec('一','rc','结论',open?`<div class="grid2"><div class="card"><div class="k">结论</div>${wait}</div><div class="card"><div class="k">做对了什么</div>${wait}</div><div class="card"><div class="k">没做好什么</div>${wait}</div><div class="card"><div class="k">原因分析</div>${wait}</div></div>`:`<div class="grid2"><div class="card solid" style="grid-column:1 / -1"><div class="k">结论</div><p>${esc(R.conclusion)}</p></div><div class="card"><div class="k">做对了什么</div>${list(R.good,'ul')}</div><div class="card"><div class="k">没做好什么</div>${list(R.bad,'ul')}</div><div class="card" style="grid-column:1 / -1"><div class="k">原因分析</div>${list(R.why,'ul')}</div></div><p class="note">定稿人 ${esc(p.owner[0])} · ${md(p.nodes['复盘定稿'])}</p>`,'人工','first');
+ out+=sec('二','rs','结果总览',`<div class="tiles" style="margin-bottom:14px">${T2('达成',okN+' 项','共 '+(okN+noN)+' 项')}${T2('净销售额',money(val('sales').full),c1(chg(val('sales').full,val('sales').last))+' 对去年同期')}${T2('活动投入',money(bact),'占销售额 '+(bact/Math.max(1,val('sales').full)*100).toFixed(1)+'%')}</div>${tableHtml(['指标','目标','去年同期','实际','达成'],rows)}`,'自动');
+ out+=sec('三','rp','分阶段和机制复盘',`<h4>分阶段</h4>${table(['阶段','活动页会话','下单率','日均订单','日均销售额'],R.phases)}<h4>机制复盘</h4>${table(['机制','参与','完成','出单或结果','让利或成本','留不留，怎么改'],R.mech)}${open?'<p class="note">「留不留，怎么改」这一列由人填。</p>':''}`,'自动');
+ out+=sec('四','ra','AI 复盘初稿',`<div class="insight"><div class="ai-meta"><span class="pill${open?' wait':''}">${open?'待确认':'已定稿'}</span><span>生成于 ${md(ymd(dnum(p.nodes['结束'])+2))}</span><span>依据：结果总览、分阶段、机制复盘、过程记录、Brief、上一档的复盘</span></div>${R.ai.map(x=>`<p><b>${esc(x[0])}</b>　${esc(x[1])}</p>`).join('')}</div>`,'AI');
+ out+=sec('五','rr','复盘报告',open?`<div class="doc"><div class="doch"><span class="docico">文</span><b>${esc(p.name)}｜复盘报告</b><span class="mute">还没建</span></div><div class="docb"><p>按「活动复盘报告（模板）」建一份，链接填进底表的复盘文档链接，这里就嵌入显示。</p></div></div>`:`<div class="doc"><div class="doch"><span class="docico">文</span><b>${esc(R.reportTitle)}</b><span class="mute">飞书文档 · 嵌入显示</span><span class="btn ghost sm">在飞书中打开</span></div><div class="docb">${R.report.map(x=>`<h4>${esc(x[0])}</h4><p>${esc(x[1])}</p>`).join('')}</div></div>`,'人工');
+ out+=sec('六','rl','经验教训和后续动作',open?`<div class="grid2"><div><h4>这一档的经验教训</h4>${wait}</div><div><h4>后续动作</h4>${wait}</div></div>`:`<div class="grid2"><div><h4>这一档的经验教训</h4><div class="mechs" style="grid-template-columns:1fr">${R.lessons.map(x=>`<div class="lesson"><div class="lg2"><span>${esc(x[0])}</span></div><p>${esc(x[1])}</p></div>`).join('')}</div><p class="note"><b>对下一档的建议：</b>${esc(R.next)}</p></div><div><h4>后续动作</h4>${table(['事项','负责人','截止','状态'],R.todos.map(t=>[t[0],t[1],t[2],chip(t[3],t[3]==='已完成'?'solid':'gray')]))}</div></div>`,'人工');
+ return out;
+}
+
+function renderCampaign(id,tab){
+ const p=byId(id);
+ main.className='campaign';
+ main.innerHTML=head(p,tab)+(tab==='plan'?tabPlan(p):tab==='live'?tabLive(p):tabRetro(p));
+ if(tab==='plan')bindCalc(p);
+ const ask=$('ask'),q=$('q');
+ if(ask&&q&&ask.addEventListener){ask.addEventListener('click',()=>{
+  const H=HERO[p.id]||{},ans=$('ans');
+  const txt=H.qa||'这个问题在指标字典里没有对应的查询，暂时答不了。可以问：净销售额完成多少、哪个渠道跌得最多、活动页会话为什么变化。';
+  ans.innerHTML=`<div class="ans"><div class="ai-meta"><span class="pill">智能体回答</span><span>用时 6 秒 · 用了 ${H.qa?(H.qa.split('」').length-1):0} 个查询</span></div>${esc(txt)}</div>`;
+ });}
+}
+function route(){
+ const h=(location.hash||'#/calendar').slice(2).split('/');
+ if(h[0]==='c'){const p=byId(h[1]||'sp2027');renderCampaign(p.id,['plan','live','retro'].includes(h[2])?h[2]:DEFTAB[stageOf(p)]);window.scrollTo(0,0);return;}
+ const y=parseInt(h[1],10);curYear=!isNaN(y)?y:(+TODAY.slice(0,4));
+ renderCalendar();
+ const track=$('track');
+ if(track&&track.goYear)track.goYear(curYear,false);
+}
+document.addEventListener('click',(e)=>{
+ const t=e.target;if(!(t&&t.closest))return;
+ const b=t.closest('[data-day]');
+ if(b){e.preventDefault();TODAY=b.dataset.day;route();return;}
+});
+document.addEventListener('change',(e)=>{
+ const t=e.target;
+ if(t&&t.id==='demo-today'){TODAY=t.value||'2027-04-08';route();}
+});
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
