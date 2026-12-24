@@ -20,11 +20,12 @@ html,body {scroll-behavior:auto;margin:0;background:white;line-height:24px;font-
 .gym .stroked {border-color:#111;background:white;color:black}
 .gym .stroked[aria-pressed=true] {background:#dff6ff;border-color:transparent;color:#004861}
 .mast,.mast nav,.shop-heading,.facets,.suggestion,.product-actions,.compare-bar,.drawer-heading,footer .wrap {display:flex;align-items:center}
-.mast {height:64px;justify-content:space-between}
+.gym {--mast-height:64px;--bar-inset:max(12px,env(safe-area-inset-bottom))}
+.mast {height:var(--mast-height);justify-content:space-between}
 .mast img {height:auto}
 .mast nav {gap:28px}
 .mast nav button:last-child {gap:8px}
-.mast:after {content:"";position:absolute;inset:63px 0 auto;height:1px;background:#ececee}
+.mast:after {content:"";position:absolute;inset:calc(var(--mast-height) - 1px) 0 auto;height:1px;background:#ececee}
 .workbench,.answers {padding-block:88px;scroll-margin-top:-40px}
 .shop-heading {justify-content:space-between;gap:8px}
 .shop-heading h2 span {font-weight:460;color:var(--secondary);font-size:20px;line-height:24px;letter-spacing:-.02em}
@@ -78,10 +79,12 @@ footer .wrap {gap:12px}
 .gym footer h2 {margin-right:auto}
 .gym .light {background:white;color:black}
 .gym .inverse {background:#080808;color:white;border-color:white}
-.gym .compare-bar {position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px;border-radius:6px;background:white;border:1px solid #d2d5d6;gap:8px;box-shadow:0 4px 32px #0002;z-index:3}
+.compare-slot {display:flex;justify-content:center;align-items:flex-start;min-height:var(--compare-height,0px)}
+.gym .compare-bar {padding:8px;border-radius:6px;background:white;border:1px solid #d2d5d6;gap:8px}
+.gym .compare-bar[data-floating] {position:fixed;bottom:var(--bar-inset);left:50%;transform:translateX(-50%);box-shadow:0 4px 32px #0002;z-index:3}
 .gym .compare-bar button:not(.solid) {padding:0 12px;background:var(--mist);gap:4px}
-.has-bar footer {padding-bottom:112px}
-.has-bar :is(button,a,select) {scroll-margin-bottom:96px}
+.gym.has-bar footer {padding-bottom:calc(var(--compare-height) + var(--bar-inset) + 24px)}
+.has-bar :is(#shop,#faq,footer) :is(button,a,select) {scroll-margin-bottom:calc(var(--compare-height) + var(--bar-inset) + 12px)}
 html:has(#compare[open]) {overflow:hidden}
 #compare {width:min(840px,100%);max-width:100%;max-height:min(90svh,840px);margin:auto auto 0;border:none;border-radius:6px 6px 0 0;background:white;color:#111;overscroll-behavior:contain;padding:0}
 #compare::backdrop {background:#05070974}
@@ -99,6 +102,7 @@ html:has(#compare[open]) {overflow:hidden}
   .gym .segment button[aria-pressed=true]:not(:disabled):hover,.gym .stroked:not(:disabled):hover,.gym .preview:hover span,.gym .match:not(:disabled):hover {background:black;color:white;border-color:black}
   .gym .mast button:hover,.gym :is(.see-product,.pair-link,.spec-id):hover {color:#006080}
   .gym :is(.solid,.light,.pin):hover {background:#14c3ff;color:black;border-color:#14c3ff}
+  .gym .compare-bar .solid:hover {opacity:1}
   .gym .pin:hover svg {color:black}
   .gym .inverse:hover {background:white;color:black}
 }
@@ -120,13 +124,11 @@ html:has(#compare[open]) {overflow:hidden}
 }
 @media(max-width:760px) {
   .ss-wrap,.gym .wrap {width:calc(100% - 32px)}
-  .mast {height:52px}
-  .mast:after {top:51px}
+  .gym {--mast-height:52px}
   .mast img {width:108px}
   .mast nav {gap:8px}
   .mast nav button {font-size:13px;line-height:20px}
   .mast nav button:last-child {gap:4px}
-  .has-bar .workbench {margin-top:80px}
   .workbench,.answers {padding-block:56px;scroll-margin-top:-32px}
   .gym h2:not(.identity h2) {font-size:24px;line-height:28px}
   .shop-heading h2 span {display:none}
@@ -161,7 +163,6 @@ html:has(#compare[open]) {overflow:hidden}
   .gym .answers .segment button {font-size:14px;line-height:20px;padding:0 4px;flex:1;white-space:normal}
   .questions button span,.questions [id$=-panel] div {font-size:15px;line-height:24px}
   .gym footer {padding:40px 0}
-  .gym.has-bar footer {padding-bottom:116px}
   .gym footer .action {width:100%}
   .gym .compare-bar {gap:4px;padding:4px;max-width:calc(100% - 16px)}
   .gym .compare-bar button:not(.solid) {padding:0 8px;font-size:13px;line-height:16px}

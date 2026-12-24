@@ -12,7 +12,7 @@ function jump(id) {
 }
 
 export function makeCampaign(React,{Button,Collapse},asset,Icon,Context) {
-  const {useState,useContext,useRef,useEffect}=React
+  const {useState,useContext,useRef,useEffect,useLayoutEffect}=React
   const Store=React.createContext(null)
   const image=path=>asset('./assets/'+path)
   const photo=p=>image('small-space/'+p.image)
@@ -106,6 +106,29 @@ export function makeCampaign(React,{Button,Collapse},asset,Icon,Context) {
   function Comparison() {
     const {checked,t,product,toggle,reset,label,cm}=useContext(Store)
     const drawer=useRef(null)
+    const bar=useRef(null)
+    useLayoutEffect(()=>{
+      const node=bar.current
+      const page=node.closest('.gym')
+      const studio=document.getElementById('studio')
+      // Keep the row's real height when it leaves flow so the boundary never
+      // moves in response to docking. Measure again on resize or locale changes.
+      const position=()=>node.toggleAttribute('data-floating',studio.getBoundingClientRect().bottom<=0)
+      function measure(){
+        page.style.setProperty('--compare-height',node.offsetHeight+'px')
+        position()
+      }
+      measure()
+      const observer=new ResizeObserver(measure)
+      observer.observe(node)
+      observer.observe(studio)
+      window.addEventListener('scroll',position,{passive:true})
+      return ()=>{
+        window.removeEventListener('scroll',position)
+        observer.disconnect()
+        page.style.removeProperty('--compare-height')
+      }
+    },[])
     const items=checked.map(product)
     const missing=t('查看说明书','Check guide')
     const sizes=(p,key)=>dimension(p[key],cm)||(p.id==='P14'?t('请核实 P14 尺寸','Verify P14 dimensions'):missing)
@@ -119,12 +142,13 @@ export function makeCampaign(React,{Button,Collapse},asset,Icon,Context) {
       [t('特点','Best for'),p=>p.best]
     ]
     function clear(){drawer.current.close();reset()}
-    if(items.length<2)return null
     return <>
-      <aside className="compare-bar" aria-label={t('待对比','Comparison list')}>
-        {items.map(p=><button key={p.id} onClick={()=>toggle(p.id)} aria-label={t('移除 ','Remove ')+p.id}>{p.id}<Icon i={X} size={14}/></button>)}
-        <Button className="action solid" onClick={()=>drawer.current.showModal()} aria-haspopup="dialog">{t('对比','Compare')} ({items.length})</Button>
-      </aside>
+      <div className="compare-slot">
+        <aside ref={bar} className="compare-bar" aria-label={t('待对比','Comparison list')}>
+          {items.map(p=><button key={p.id} onClick={()=>toggle(p.id)} aria-label={t('移除 ','Remove ')+p.id}>{p.id}<Icon i={X} size={14}/></button>)}
+          <Button className="action solid" onClick={()=>drawer.current.showModal()} aria-haspopup="dialog">{t('对比','Compare')} ({items.length})</Button>
+        </aside>
+      </div>
       <dialog id="compare" ref={drawer} aria-labelledby="compare-heading" style={{'--count':items.length}}
         onClick={e=>{if(e.target===drawer.current)drawer.current.close()}}>
         <div>
@@ -202,7 +226,7 @@ export function makeCampaign(React,{Button,Collapse},asset,Icon,Context) {
           </nav>
         </header>
         <main>
-          <Space browse={browse}/>
+          <Space browse={browse}>{checked.length>=2&&<Comparison/>}</Space>
           <Catalog/>
           <Guides/>
         </main>
@@ -211,7 +235,6 @@ export function makeCampaign(React,{Button,Collapse},asset,Icon,Context) {
           <Button className="action light" variant="white" onClick={()=>jump('studio')}>{t('回到 3D 试摆','Back to 3D Studio')}<Icon i={ArrowUp} size={16}/></Button>
           <Button className="action inverse" variant="outline-white" onClick={browse}>{t('浏览全部器材','Browse All Equipment')}<Icon i={ArrowRight} size={16}/></Button>
         </div></footer>
-        <Comparison/>
       </div>
     </Store.Provider>
   }

@@ -6,7 +6,7 @@ import {createScene} from './scene.js'
 
 export function makeSpace(React,Store,Icon,photo,ProductLink,CompareButton) {
   const {useContext,useRef,useState,useLayoutEffect,useEffect}=React
-  return function Space({browse}){
+  return function Space({browse,children}){
     const {t,zh,sku,room,product,selectRoom,selectModel,tips,cm,setCm,previewKey,checked}=useContext(Store)
     const [view,setView]=useState('room')
     const [stored,setStored]=useState(false)
@@ -59,12 +59,6 @@ export function makeSpace(React,Store,Icon,photo,ProductLink,CompareButton) {
     const views=[
       ['room',Box,t('房间','Room')],['storage',Package,t('收纳视角','Storage')],['top',Scan,t('俯视','Top-down')]
     ]
-    useLayoutEffect(()=>{
-      if(checked.length!==2)return
-      const el=host.current.closest('#studio')
-      const rect=el.getBoundingClientRect()
-      if(rect.top>0&&rect.top<innerHeight*.5&&rect.bottom>innerHeight-88)el.scrollIntoView({behavior:'instant',block:'start'})
-    },[checked.length])
     const workout=t('展开','Workout'),storage=t('收纳','Stored')
     const tip=sku==='W50'&&room!=='corner'?
       t('整机不折叠，确认'+(room==='bedroom'?'床':'沙发')+'下开口和通道净空。','Non-folding. Check '+(room==='bedroom'?'under-bed':'under-sofa')+' and aisle clearance.'):
@@ -125,6 +119,7 @@ export function makeSpace(React,Store,Icon,photo,ProductLink,CompareButton) {
         </div>
         {checked.length===1&&checked[0]===sku&&<button className="one-more" onClick={browse}>{t('再选一款即可对比','Choose one more model to compare')} ↓</button>}
       </div>
+      {children}
     </section>
   }
 }

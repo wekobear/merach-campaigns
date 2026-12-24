@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
-import {mkdir,writeFile} from 'node:fs/promises'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {chromium} from 'playwright'
 
@@ -51,6 +52,7 @@ export async function checkBrowser(html){
       run.passed=true
       console.log(width+' × '+height+' passed ('+run.checks+' visual and interaction checks)')
     }
+    report.comparison=await checkComparison(browser,url,html,directory)
     const offline=await browser.newPage({offline:true,reducedMotion:'reduce'})
     const errors=[]
     monitor(offline,errors)
@@ -97,6 +99,7 @@ export async function checkBrowser(html){
       '| 视口 | 检查点 | 最小热区边长 | 最低文本对比度 | W50 收纳中间帧 | 结果 |',
       '|---|---:|---:|---:|---:|---|',
       ...report.runs.map(r=>'| '+[r.width+' × '+r.height,r.checks,Math.round(r.minTarget)+' px',r.minContrast.toFixed(2)+':1',r.animation?.samples??0,r.passed?'通过':'未通过'].join(' | ')+' |'),
+      '',...comparisonSummary(report.comparison),
       '', '通过条件包括零横向溢出、零坏图、零 console.error、零请求失败与 HTTP 错误、整数像素字号与行高、可见控件至少 44 × 44 px。逐状态检查文字与背景色，对桌面关键交互另测实际悬停色。','',
       '截图取实际 WebGL 画布，另查中心区域非单色像素。收纳中间帧统计基于渲染时记录的状态，不代表设备帧率或真实购买效果。手机用 Chromium 触控模拟。商品链接与离线源目录核对，未访问外站。','',
       '12 款中只有 W50、T12、R28、P14 带原图和美国参考价。P14 仅形态示意，规格待确认。占地按机身计算，实际通道、运动净空和收纳方向需另核实。','',
@@ -177,9 +180,12 @@ async function verify(browser,url,run){
   const loc=selector=>page.locator(selector)
   const click=async selector=>{
     const target=loc(selector)
-    const r=await target.boundingBox()
-    if(r&&(r.y<0||r.y+r.height>height-(await loc(".compare-bar").count()?85:0))&&!selector.startsWith('.compare-bar'))
-      await target.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+    await target.evaluate(el=>{
+      const r=el.getBoundingClientRect()
+      const bar=document.querySelector('.compare-bar[data-floating]')
+      const limit=bar&&!el.closest('.compare-bar,dialog')?bar.getBoundingClientRect().top:innerHeight
+      if(r.top<0||r.bottom>limit)el.scrollIntoView({block:'nearest',behavior:'instant'})
+    })
     await (mobile?target.tap():target.click())
   }
   const text=sel=>loc(sel).innerText()
@@ -477,4 +483,189 @@ async function verify(browser,url,run){
     }
     assert.deepEqual(errors,[])
   }finally{await page.close()}
+}
+
+// This regression deliberately avoids locator.click/tap/hover, scrollIntoView
+// and the general-purpose click helper. Test the actual viewport coordinates.
+async function checkComparison(browser,url,html,folder){
+  await mkdir(folder,{recursive:true})
+  const results=[]
+  for(const [width,height] of [...viewports,[375,667]]){
+    const mobile=width<768
+    const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'})
+    const errors=[]
+    monitor(page,errors)
+    page.setDefaultTimeout(8000)
+    try{
+      const response=await page.goto(url)
+      assert.equal(response.status(),200)
+      assert.equal((await response.text())===html,true,'Served page must match the freshly built file')
+      await page.locator('canvas[data-ready=true]').waitFor()
+      await page.evaluate(async()=>{
+        await document.fonts.ready
+        document.querySelector('.buy a').addEventListener('click',event=>{
+          event.preventDefault()
+          window.lastProduct=event.currentTarget.href
+        })
+      })
+      const settle=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+      const scroll=async top=>{
+        await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),top)
+        await settle()
+      }
+      const center=async selector=>{
+        const rect=await page.locator(selector).boundingBox()
+        assert(rect&&rect.y>=0&&rect.y+rect.height<=height,selector+' must already be visible')
+        return [rect.x+rect.width/2,rect.y+rect.height/2]
+      }
+      const press=async selector=>{
+        const [x,y]=await center(selector)
+        if(mobile)await page.touchscreen.tap(x,y)
+        else await page.mouse.click(x,y)
+        await settle()
+      }
+      const selected=()=>page.locator('#shop [data-compare][aria-pressed=true]').evaluateAll(nodes=>nodes.map(n=>n.dataset.compare))
+      const manualTop=async()=>{
+        // Begin away from the top. On phones swipe down in the outer gutter.
+        await scroll(104)
+        assert(await page.evaluate(()=>scrollY>0),'Must start below page top')
+        if(mobile){
+          const session=await page.context().newCDPSession(page)
+          try{
+            const touch=(type,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:5,y}]:[]})
+            await touch('touchStart',120)
+            for(let y=152;y<=408;y+=32){
+              await touch('touchMove',y)
+              await page.waitForTimeout(24)
+            }
+            await touch('touchEnd')
+          }finally{await session.detach()}
+        }else await page.mouse.wheel(0,-480)
+        await page.waitForFunction(()=>scrollY===0)
+        await settle()
+      }
+      const hover=async()=>{
+        const [x,y]=await center('.compare-bar .solid')
+        await page.mouse.move(x,y)
+        await page.waitForTimeout(240)
+        const style=await page.locator('.compare-bar .solid').evaluate(el=>{
+          const s=getComputedStyle(el)
+          return [el.matches(':hover'),s.backgroundColor,s.color,s.opacity]
+        })
+        assert.deepEqual(style,[true,'rgb(20, 195, 255)','rgb(0, 0, 0)','1'])
+        return style
+      }
+      // Short screens need a normal downward scroll to make the initial
+      // purchase row visible, before the first two selections are in flow.
+      if(height===667)await scroll(144)
+      await press('.buy [data-compare=W50]')
+      for(const sku of ['T12','R28']){
+        await press('[data-model='+sku+']')
+        const count=models.indexOf(sku)+1
+        await press('.buy [data-compare='+sku+']')
+        assert.deepEqual(await selected(),models.slice(0,count))
+        const name='bar-'+width+'x'+height+'-'+count
+        const shot=part=>page.screenshot({path:join(folder,name+'-'+part+'.png')})
+        const row={width,height,count,name}
+        const errorsAtSelection=await page.evaluate(inspect)
+        assert.deepEqual(errorsAtSelection.issues,[],name+' after adding')
+        await manualTop()
+        row.top=await page.evaluate(checkBarHits,'top')
+        assert.deepEqual(row.top.issues,[],name+' at scrollY=0 '+JSON.stringify(row.top))
+        assert.equal(row.top.centers,9+count+1)
+        await shot('top')
+        if(!mobile)row.inlineHover=await hover()
+        await press('.buy a')
+        assert.equal(await page.evaluate(()=>window.lastProduct),await page.locator('[data-product='+sku+'] .see-product').getAttribute('href'))
+        assert.equal(await page.locator('dialog[open]').count(),0)
+        await press('.unit')
+        assert.match(await page.locator('.measure b').innerText(),/ cm$/)
+        await press('.unit')
+        await press('.compare-bar .solid')
+        assert.equal(await page.locator('dialog[open] .spec-id').count(),count)
+        await press('#compare [aria-label=Close]')
+        // Check both sides of the true scene boundary and its reverse crossing.
+        const edge=await page.evaluate(()=>Math.ceil(document.querySelector('#studio').getBoundingClientRect().bottom+scrollY))
+        for(const offset of [-1,1,-1]){
+          await scroll(edge+offset)
+          const [bottom,position]=await page.evaluate(()=>[document.querySelector('#studio').getBoundingClientRect().bottom,getComputedStyle(document.querySelector('.compare-bar')).position])
+          assert.equal(position,offset<0?'static':'fixed',name+' on boundary '+bottom)
+          assert.equal(bottom>0,offset<0)
+        }
+        await scroll(edge+156)
+        row.catalog=await page.evaluate(checkBarHits,'catalog')
+        assert.deepEqual(row.catalog.issues,[],name+' in catalog '+JSON.stringify(row.catalog))
+        if(!mobile)row.floatingHover=await hover()
+        await shot('catalog')
+        await press('.compare-bar .solid')
+        assert.equal(await page.locator('dialog[open] .spec-id').count(),count)
+        await press('#compare [aria-label=Close]')
+        await scroll(await page.evaluate(()=>document.documentElement.scrollHeight))
+        row.footer=await page.evaluate(checkBarHits,'footer')
+        assert.deepEqual(row.footer.issues,[],name+' at footer '+JSON.stringify(row.footer))
+        await shot('footer')
+        await manualTop()
+        assert.deepEqual((await page.evaluate(checkBarHits,'top')).issues,[])
+        results.push(row)
+      }
+      // At the exact point that previously removed W50, only R28 should leave.
+      await press('.buy [data-compare=R28]')
+      assert.deepEqual(await selected(),['W50','T12'])
+      await press('.compare-bar [aria-label="Remove T12"]')
+      assert.deepEqual(await selected(),['W50'])
+      assert.equal(await page.locator('.compare-bar').count(),0)
+      assert.deepEqual(errors,[])
+      console.log(width+' × '+height+' compare bar: 2/3 selections, manual top, catalog, footer'+(mobile?'':' and hover')+' passed')
+    }finally{await page.close()}
+  }
+  return results
+}
+
+// Count every expected target. Offscreen centers must fail, not be skipped.
+function checkBarHits(phase){
+  const studio=document.querySelector('#studio').getBoundingClientRect()
+  const bar=document.querySelector('.compare-bar')
+  const box=bar.getBoundingClientRect(),position=getComputedStyle(bar).position
+  const issues=[]
+  const top=phase==='top'
+  if(top&&(scrollY!==0||position!=='static'||box.top<studio.bottom))issues.push('Not in flow below studio')
+  if(!top&&(studio.bottom>0||position!=='fixed'||box.bottom<innerHeight-48))issues.push('Not docked')
+  if(box.bottom>innerHeight||box.top<0||document.documentElement.scrollWidth>innerWidth)issues.push('Clipped')
+  const selector=top?'[data-model],.measure span,.measure b,.unit,.buy>*':phase==='footer'?'footer button':null
+  const targets=[...bar.querySelectorAll('button')]
+  if(selector)targets.push(...document.querySelectorAll(selector))
+  let centers=0
+  for(const el of targets){
+    const r=el.getBoundingClientRect(),name=el.getAttribute('aria-label')||el.textContent
+    if(r.x<0||r.y<0||r.right>innerWidth||r.bottom>innerHeight)issues.push(name+' outside viewport')
+    if(el.matches('button,a')&&(r.width<44||r.height<44))issues.push(name+' small')
+    if(!bar.contains(el)&&r.bottom>box.top)issues.push(name+' covered by bar')
+    const hit=(x,y)=>el.contains(document.elementFromPoint(x,y))
+    if(hit(r.x+r.width/2,r.y+r.height/2))centers++
+    else issues.push(name+' center blocked')
+    for(const x of [r.x+5,r.right-5])for(const y of [r.y+5,r.bottom-5]){
+      if(!hit(x,y))issues.push(name+' corner blocked')
+    }
+  }
+  return {scrollY,position,stageEnd:studio.bottom,bar:[box.top,box.bottom],centers,total:targets.length,issues}
+}
+
+function comparisonSummary(results=[]){
+  return ['## 对比条回归','',
+    '用触摸滑动或鼠标滚轮回到 scrollY = 0。直接检测可见控件的中心和四角内缩 5px 处，再实点商品、单位、对比和移除操作。另测舞台边界前后 1px、目录吸附及页尾按钮。','',
+    '| 视口 | 款数 | 页顶中心命中 | 目录中心命中 | 页尾中心命中 | 悬停 |','|---|---:|---:|---:|---:|---|',
+    ...results.map(r=>'| '+[r.width+' × '+r.height,r.count,...['top','catalog','footer'].map(k=>'['+r[k].centers+'/'+r[k].total+']('+r.name+'-'+k+'.png)'),r.floatingHover?'两态 #14C3FF / 黑字 / opacity 1':'触控'].join(' | ')+' |'),'']
+}
+
+// Explicit preview run only. Never manage the existing server or start a replacement.
+if(process.argv[1]===fileURLToPath(import.meta.url)&&process.argv[2]==='--preview'){
+  const url='http://127.0.0.1:5195/MERACH-Small-Space-3D.html'
+  const folder=join(directory,'preview-5195')
+  const html=await readFile(new URL('./MERACH-Small-Space-3D.html',import.meta.url),'utf8')
+  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+  try{
+    const results=await checkComparison(browser,url,html,folder)
+    await writeFile(join(folder,'report.json'),JSON.stringify({url,verifiedAt:new Date(),results},null,2)+'\n')
+    await writeFile(join(folder,'report.md'),['# 5195 常驻预览复测','',url,'','五个视口均与本地构建逐字节一致，P1、P2 通过。','',...comparisonSummary(results)].join('\n'))
+  }finally{await browser.close()}
 }
