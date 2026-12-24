@@ -1,250 +1,145 @@
-#space-experience.room-lab{--sky:#14c3ff;--sub:#626564;--edge:#dcdeda;--shell:#f0f0ed;--studio:clamp(390px,calc(100svh - var(--bar,44px) - var(--nav,70px) - 178px),760px);margin:0 auto 12px;scroll-margin-top:var(--bar,44px);padding:0;isolation:isolate;color:#17191a;font-size:14px;line-height:1.45;text-align:left}
-.room-lab button{cursor:pointer;transition:background .18s,color .18s,box-shadow .18s;border-radius:5px}
-.room-lab button:focus-visible,.room-lab input:focus-visible{outline:3px solid #008dbb;outline-offset:3px}
-.room-lab button:disabled{cursor:default;opacity:.38}
-.room-lab svg{flex:none;display:block}
-.room-lab h2,.room-lab h3,.room-lab h4,.room-lab p{margin:0}
-.sp-head,.sp-heading,.sp-meta,.sp-meta button,.sp-variants,.sp-variants button,.sp-rooms,.sp-rooms button,.sp-switch,.sp-tools,.sp-tool,.sp-back,.sp-cta,.sp-current,.sp-foot,.sp-foot button,.sp-panel-top,.sp-slider,.sp-play,.sp-edittools,.sp-place{display:flex;align-items:center}
-.sp-head,.sp-heading,.sp-foot,.sp-panel-top,.sp-edittools{justify-content:space-between}
-.sp-head{padding:9px 0;border-bottom:1px solid var(--edge);gap:10px}
-.sp-variants{gap:6px}
-.sp-variants button{min-height:39px;gap:9px;font-size:14px;font-weight:520;padding:5px 16px;color:#525759;background:#f3f4f4}
-.sp-variants button:hover,.sp-rooms button:hover,.sp-tool:hover:not(:disabled){background:#e3e6e6}
-.sp-variants button[aria-pressed=true],.sp-rooms button[aria-pressed=true],.sp-switch button[aria-pressed=true]{background:#17191a;color:white}
-.sp-meta{gap:20px}
-.sp-meta button,.sp-foot button,.sp-play,.sp-back{gap:7px;min-height:36px;font-weight:550}
-.sp-meta button:hover,.sp-foot button:hover,.sp-play:hover{color:#007cab}
-.sp-heading{padding:10px 0;gap:14px}
-.room-lab h2{font-size:clamp(22px,2vw,32px);font-weight:630;letter-spacing:-.045em;line-height:1.17}
-.sp-rooms,.sp-switch,.sp-tools,.sp-zoom{gap:2px;padding:4px;background:#f1f2f1;border-radius:7px}
-.sp-rooms button,.sp-switch button{justify-content:center;gap:7px;min-height:35px;min-width:70px;padding:4px 15px;font-size:14px;font-weight:540;white-space:nowrap}
-.sp-layout{border-radius:8px;overflow:hidden;display:grid;isolation:isolate;grid-template-columns:minmax(0,1fr) clamp(340px,31%,440px);background:#f7f7f5}
-.is-all .sp-layout{grid-template-columns:minmax(0,1fr)}
-.sp-world{position:relative;min-height:var(--studio);min-width:0;isolation:isolate;background:radial-gradient(ellipse at 49% 42%,#faf9f5 0,#f3f2ec 60%,#e8e6de 100%);overflow:hidden}
-.sp-canvas{position:absolute;inset:0;isolation:isolate;min-width:0;overflow:hidden}
-.sp-canvas canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:none}
-.sp-canvas canvas[hidden]{display:none}
-.sp-canvas canvas:active{cursor:grabbing}
-.sp-canvas canvas:not([data-ready=true]){background:linear-gradient(110deg,#efece6,#f7f7f3,#efece6)}
-.sp-float{position:absolute;inset:18px 18px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px;z-index:3}
-.sp-float>*{pointer-events:auto}
-.sp-world .sp-switch,.sp-tools,.sp-zoom,.sp-back,.sp-number{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border:1px solid #0000000d}
-.sp-switch button{min-width:56px;font-size:13px;min-height:32px;padding:4px 12px}
-.sp-back,.sp-number{padding:0 15px;font-size:13px;line-height:40px;border-radius:5px;font-weight:570}
-.sp-tool{height:33px;min-width:34px;justify-content:center;padding:0 8px;gap:6px;font-size:13px;white-space:nowrap;font-weight:540}
-.sp-tools{margin-left:auto}
-.sp-zoom{position:absolute;bottom:18px;right:18px;display:grid;gap:3px}
-.sp-hint{position:absolute;bottom:16px;left:18px;color:#535753;background:rgba(255,255,255,.76);border-radius:5px;pointer-events:none;font-size:12px;padding:6px 12px}
-.sp-pin{position:absolute;left:0;top:0;visibility:hidden;display:flex;align-items:center;flex-direction:column;padding:4px 7px 0;pointer-events:auto;filter:drop-shadow(0 2px 5px #291d1321)}
-.sp-pin span{display:flex;align-items:center;gap:4px;color:#181b1d;padding:5px 9px;font-weight:640;white-space:nowrap;font-size:13px;line-height:1.38;background:#fffffff7;border-radius:5px}
-.sp-pin.is-zone span{font-size:14px;padding:8px 10px 8px 13px}
-.sp-pin:after{content:'';width:2px;height:17px;background:white;order:2}
-.sp-pin i{order:3;width:16px;height:16px;background:#00bafa;border:3px solid white;border-radius:50%;margin:0 0 -8px;box-shadow:0 0 0 5px #00bfff44}
-.sp-pin:is(:hover,.is-current) span{background:#131617;color:white}
-.sp-pin:is(:hover,.is-current) i{box-shadow:0 0 0 6px #00bfff61}
-.sp-panel{min-width:0;padding:clamp(20px,2vw,34px);display:flex;flex-direction:column;justify-content:center;gap:15px}
-.room-lab h3{font-weight:640;font-size:clamp(21px,1.8vw,29px);letter-spacing:-.035em;line-height:1.23}
-.sp-panel p{color:var(--sub);font-size:14px;line-height:1.6}
-.sp-options{display:flex;gap:9px}
-.sp-options button{flex:1;min-width:0;border:1px solid var(--edge);background:#fff;padding:7px 7px 5px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
-.sp-options button[aria-pressed=true]{border-color:#18191a;box-shadow:inset 0 0 0 .5px black}
-.sp-options span{font-size:12px;font-weight:600}
-.sp-options img{max-width:100%;width:60px;height:44px;object-fit:contain}
-.sp-current{gap:13px;padding:3px 0}
-.sp-current img{object-fit:contain;background:white;width:68px;height:67px;border-radius:5px}
-.sp-current small{font-size:12px;font-weight:640;letter-spacing:.045em;color:var(--sub)}
-.room-lab h4{font-size:18px;font-weight:640;line-height:1.26;letter-spacing:-.016em}
-.sp-unit{font-size:12px;margin-left:auto;color:#445358;flex-shrink:0;min-height:36px}
-.sp-info{display:grid;gap:13px}
-.sp-info dl{display:grid;margin:0;gap:1px;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding:9px 0}
-.sp-info dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;flex-wrap:wrap}
-.sp-info dd{margin:0}
-.sp-info dl div[data-current=true]{color:#18191a;font-weight:600}
-.sp-cta{gap:8px;flex-wrap:wrap}
-.sp-cta>button{font-size:14px;min-height:44px;flex:1 0 auto;padding:10px 13px}
-.sp-foot{padding-top:10px;font-size:12px;color:var(--sub);gap:15px}
-.sp-foot button{flex-shrink:0;color:#252726;font-size:13px}
-.sp-extra{display:flex;gap:4px 16px;flex-wrap:wrap;flex-shrink:0;max-width:100%}
-.view-storage .sp-layout{grid-template-columns:clamp(340px,31%,440px) minmax(0,1fr);background:#f6f2ea}
-.view-storage .sp-world{background:radial-gradient(ellipse at 43% 42%,#fffdf7,#f3ede1 80%);grid-column:2;grid-row:1}
-.view-storage .sp-panel{grid-column:1;grid-row:1}
-.view-storage .sp-canvas{bottom:65px}
-.view-storage .sp-zoom{bottom:85px}
-.view-storage .sp-current img{display:none}
-.view-storage .sp-options img{height:36px}
-.sp-slider{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:min(78%,490px);justify-content:space-between;gap:14px;padding:4px 18px;min-height:50px;border-radius:6px;background:#fffefaee;font-size:13px;font-weight:600;box-shadow:0 2px 12px #3b342408}
-.sp-slider input{flex:1;min-width:0;height:32px;appearance:none;cursor:ew-resize;background:linear-gradient(90deg,#172327 var(--percentage),#dcdedb var(--percentage)) center / 100% 4px no-repeat}
-.sp-slider input::-webkit-slider-thumb{appearance:none;background:#14c3ff;box-shadow:0 0 0 1px #14171924,0 2px 6px #161e221a;width:21px;height:21px;border:4px solid #fff;border-radius:50%}
-.sp-slider button{min-height:40px}
-.sp-play{align-self:flex-start;padding:0 13px;background:#e9dfce;font-size:13px}
-.view-place .sp-world{background:radial-gradient(ellipse,#fbfcfb,#e7edee)}
-.view-place .sp-panel{gap:12px;background:white;border:1px solid #e6e8e9;border-radius:0 8px 8px 0}
-.view-place .sp-options button{flex-direction:column}
-.view-place .sp-options img{height:45px;width:62px}
-.view-place .sp-current img{display:none}
-.sp-place{justify-content:center;gap:9px;min-height:43px;background:#e3f7ff;color:#00597e;font-size:14px;font-weight:580}
-.sp-place:hover{background:#bfeeff}
-.sp-editor{display:grid;gap:18px}
-.sp-edittools{gap:6px}
-.sp-edittools button,.sp-dpad button{min-height:44px;background:#ebeff0;flex:1}
-.sp-dpad{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center}
-.sp-dpad button:first-child{grid-column:2}
-.sp-dpad button:nth-child(2){grid-column:1}
-.is-edit .sp-canvas canvas{cursor:move;touch-action:none}
-.is-edit .sp-hint{color:#102b34;background:#fff;font-weight:600}
-.sp-fallback{display:flex;height:100%}
-.sp-fallback button{position:relative;width:100%;min-width:0;height:100%;overflow:hidden}
-.sp-fallback img{width:100%;height:100%;object-fit:cover}
-.sp-fallback img.sp-fallback-product{object-fit:contain;background:#fff}
-.sp-fallback span{position:absolute;bottom:65px;left:50%;transform:translateX(-50%);padding:7px 12px;background:white;white-space:nowrap;border-radius:5px}
-#space-experience.room-lab.expanded{position:fixed;inset:0;margin:0;max-width:none;width:100%;height:100dvh;z-index:150;background:white;overflow:auto;padding:0 3vw;--studio:calc(100dvh - 178px)}
-@media(max-width:1050px){
- .sp-rooms button{padding:4px 10px;min-width:54px}
- .sp-panel{padding:20px}
- .sp-world .sp-tools,.sp-switch{gap:1px}
- .sp-float{inset:12px 12px auto}
+.intro {text-align:center;padding:32px 0 28px}
+.intro h1 {font-size:48px;line-height:56px;letter-spacing:-.052em;font-weight:640;text-wrap:balance}
+.intro p {font-size:18px;line-height:24px;color:var(--secondary);margin-top:8px}
+#studio {position:relative;scroll-margin-top:12px}
+.theatre {height:clamp(464px,calc(100svh - 348px),756px);position:relative;isolation:isolate;background:radial-gradient(ellipse at 51% 44%,#f8f7f4,#efeeea 80%);border-radius:6px}
+.stage {position:absolute;inset:0 0 48px;isolation:isolate;overflow:hidden;user-select:none;touch-action:pan-y}
+.stage canvas {width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.stage canvas:active,.gym .pin:active {cursor:grabbing}
+.gym .pin,.pin-line {position:absolute;top:0;left:0;visibility:hidden}
+.gym .pin {transition:none;min-height:44px;padding:0 12px;color:white;background:black;gap:8px;cursor:grab;touch-action:none;box-shadow:0 2px 12px #21190422}
+.gym .pin svg {color:var(--sky)}
+.gym [data-state=stored] .pin {cursor:pointer;touch-action:pan-y}
+.pin-line {height:2px;background:black;transform-origin:left center;pointer-events:none}
+.pin-line:before {content:"";position:absolute;left:-6px;top:-5px;width:12px;height:12px;background:var(--sky);border:2px solid #fff;box-shadow:0 0 0 4px #14c3ff42;border-radius:100%}
+.fallback {height:100%;display:grid;align-content:center;justify-items:center;gap:12px}
+.fallback img {width:200px;height:160px;object-fit:contain;mix-blend-mode:multiply}
+.room-strip,.mode-strip,.view-strip,.zoom-stack,.model-strip {position:absolute;display:flex;align-items:center}
+.room-strip {z-index:1;left:24px;top:24px;gap:12px}
+.gym .apt {background:#efeeea;gap:8px;padding:0 12px}
+.gym .apt svg:last-child {margin-left:0}
+.mode-strip {right:24px;top:24px}
+.view-strip {left:50%;bottom:20px;transform:translateX(-50%)}
+.gym .view-strip button {font-size:13px;line-height:20px;padding:0 16px;gap:8px}
+.zoom-stack,.model-strip {flex-direction:column;top:50%;transform:translateY(-50%);background:white;padding:4px;border-radius:6px}
+.zoom-stack {right:24px}
+.zoom-stack button:last-child {border-top:1px solid #ddd;border-radius:0 0 6px 6px}
+.model-strip {left:24px;gap:4px}
+.gym .model-strip button {display:flex;flex-direction:column;gap:0;width:84px;height:76px;border:2px solid transparent;font-size:13px;line-height:20px}
+.model-strip img {height:44px;width:68px;object-fit:contain;mix-blend-mode:multiply}
+.gym .model-strip button[aria-pressed=true] {background:#edfaff;border-color:#0085af;color:black}
+.dock {display:grid;grid-template-columns:minmax(240px,1.05fr) minmax(272px,1fr) minmax(180px,1fr) auto;gap:24px;align-items:center;padding:28px 0;border-bottom:1px solid var(--line)}
+.identity h2 {font-size:20px;line-height:28px;font-weight:620;letter-spacing:-.035em}
+.identity strong {font-weight:500}
+.measure,.space-tip,.buy {display:flex;align-items:center;gap:16px}
+.measure {padding-left:24px;border-left:1px solid var(--line);justify-content:space-between}
+.measure span,.measure p,.space-tip {font-size:14px;line-height:20px;color:var(--secondary)}
+.measure b {display:block;font-size:17px;line-height:24px;font-weight:560;letter-spacing:-.024em;white-space:nowrap}
+.gym .unit {font-size:13px;line-height:20px;min-width:72px;background:var(--mist);gap:4px}
+.space-tip {gap:8px;align-items:flex-start;padding-right:12px;max-width:356px}
+.space-tip svg {margin-top:2px}
+.buy {gap:12px}
+.gym .one-more {position:absolute;right:0;top:100%;text-decoration:underline;font-size:14px;line-height:20px}
+@media(min-width:1650px) {
+  .intro {padding:40px 0 36px}
+  .intro h1 {font-size:56px;line-height:64px}
+  .theatre {height:clamp(500px,calc(100svh - 384px),780px)}
+  .dock {gap:32px;padding:32px 0}
+  .model-strip {gap:8px}
+  .gym .model-strip button {width:96px;height:92px}
+  .model-strip img {height:52px;width:80px}
 }
-@media(min-width:851px) and (max-height:900px){
- .room-lab .sp-panel{padding:14px 17px;gap:8px}
- .room-lab h3{font-size:21px}
- .sp-panel p{font-size:13px;line-height:1.4}
- .room-lab h4{font-size:16px}
- .sp-info{gap:8px}
- .sp-info dl{padding:6px 0}
- .sp-info dl div{padding:3px 0}
- .sp-current img{width:48px;height:48px}
- .sp-current{padding:0}
- .room-lab .sp-options img{height:32px;width:43px}
- .sp-options button{padding:5px 4px;gap:2px}
- .room-lab .sp-place,.room-lab .sp-cta button{min-height:38px;padding:7px 9px}
- .sp-editor{gap:12px}
+@media(max-height:830px) and (min-width:901px) {
+  .intro {padding:16px 0}
+  .intro h1 {font-size:40px;line-height:48px}
+  .intro p {margin-top:4px;font-size:16px;line-height:24px}
+  .theatre {height:clamp(432px,calc(100svh - 268px),576px)}
+  .room-strip,.mode-strip {top:16px}
+  .gym .model-strip button {height:64px}
+  .model-strip img {height:36px}
+  .dock {padding:16px 0}
 }
-@media(min-width:851px) and (max-height:780px){
- .sp-panel>p{display:none}
- .sp-variants button{min-height:35px}
- .sp-heading{padding:7px 0}
- .sp-foot{padding-top:5px}
- #space-experience.room-lab:not(.expanded){--studio:clamp(365px,calc(100svh - var(--bar,44px) - var(--nav,70px) - 159px),510px)}
+@media(max-width:1250px) {
+  .dock {grid-template-columns:minmax(204px,1fr) minmax(280px,1.2fr) auto;gap:12px 20px;padding:20px 0}
+  .space-tip {grid-row:2;grid-column:1/-1;max-width:none}
+  .measure {justify-content:flex-start;padding-left:16px}
+  .room-strip {gap:4px}
 }
-@media(max-width:850px){
- .sp-world{scroll-margin-top:var(--bar,44px)}
- .expanded .sp-world{scroll-margin-top:0}
- .view-place .sp-place{order:-1}
- #space-experience.room-lab{--studio:clamp(350px,60vw,510px);scroll-margin-top:60px}
- .sp-heading{flex-wrap:wrap;gap:9px;padding:10px 0}
- .room-lab .sp-layout{display:flex;flex-direction:column}
- .sp-panel{padding:20px;gap:12px}
- .sp-cta>button{flex:1}
- .view-place .sp-panel{border-radius:0 0 8px 8px}
- .view-place .sp-options button{flex-direction:row}
- .sp-foot{align-items:flex-start}
- .sp-head{padding:9px 0}
- .sp-meta{gap:10px}
- .sp-variants button{font-size:13px;padding:6px 11px}
- .is-edit .sp-editor{gap:12px}
- .sp-editor p{font-size:13px}
- #space-experience.room-lab.expanded{--studio:min(68svh,660px)}
+@media(max-width:1000px) {
+  .room-strip {left:12px}
+  .mode-strip {right:12px}
+  .model-strip {left:12px}
+  .zoom-stack {right:12px}
+  .gym .room-strip button {padding:0 12px}
+  .identity h2 {font-size:18px;line-height:24px}
+  .dock {gap:12px}
+  .gym .buy .action {padding:0 12px}
 }
-@media(max-width:650px){
- #space-experience.room-lab{--studio:clamp(320px,94vw,460px);scroll-margin-top:58px;margin-bottom:24px}
- .sp-variants{gap:4px;flex:1}
- .sp-variants button{min-height:40px;flex:auto;font-size:12px;justify-content:center;gap:5px;padding:4px 7px;white-space:nowrap}
- .sp-meta button{font-size:12px;min-width:28px;justify-content:center;gap:3px;white-space:nowrap}
- .sp-meta button svg{width:13px}
- .sp-head{gap:5px}
- .sp-heading h2{font-size:21px}
- .sp-rooms{width:100%;display:grid;grid-auto-columns:1fr;grid-auto-flow:column}
- .sp-rooms button{font-size:13px;min-height:36px;padding:4px 2px;min-width:0;gap:4px}
- .sp-rooms button svg{display:none}
- .sp-canvas{inset:41px 0 23px}
- .sp-float{inset:8px 8px auto}
- .sp-float .sp-tool{padding:0 7px;height:32px;min-width:32px;font-size:12px;gap:3px}
- .sp-float .sp-tool svg{width:16px}
- .sp-switch,.sp-tools{padding:2px}
- .sp-switch button{padding:3px 8px;min-width:45px;font-size:12px}
- .sp-hint{bottom:7px;left:8px;font-size:11px;padding:4px 7px}
- .sp-zoom{display:none}
- .sp-number,.sp-back{font-size:12px;padding:0 10px;line-height:36px}
- .sp-pin span,.sp-pin.is-zone span{font-size:12px;padding:5px 7px;gap:2px}
- .sp-pin:after{height:10px}
- .sp-pin i{width:13px;height:13px;margin-bottom:-6px;border-width:2px}
- .view-storage .sp-canvas{bottom:56px}
- .sp-slider{width:94%;min-height:42px;bottom:8px;padding:0 12px}
- .sp-panel{padding:16px;gap:12px}
- .sp-panel h3{font-size:20px}
- .sp-panel p{font-size:13px}
- .sp-foot{flex-direction:column;gap:2px;font-size:11px;padding-top:13px}
- .sp-info{gap:10px}
- .sp-current img{width:52px;height:52px}
- .view-place .sp-options img{height:35px;width:48px}
- .sp-options button{gap:3px}
- .sp-editor .sp-dpad{grid-template-columns:repeat(4,1fr)}
- .sp-dpad button:first-child,.sp-dpad button:nth-child(2){grid-column:auto}
- .sp-cta>button{font-size:13px;padding:8px;flex:auto}
- .is-edit .sp-world{min-height:300px}
- .sp-slider{font-size:12px}
- .sp-fallback span{padding:6px;font-size:11px}
+@media(max-width:900px) {
+  .intro {padding:20px 0}
+  .intro h1 {font-size:36px;line-height:40px}
+  .intro p {font-size:16px;line-height:24px}
+  .theatre {height:auto;display:grid;grid-template-areas:"rooms rooms" "scene scene" "views views" "mode zoom" "models models";grid-template-columns:1fr auto;gap:8px 4px;padding:8px}
+  .stage {grid-area:scene;height:clamp(264px,38svh,396px);margin:0 -8px}
+  .stage,.room-strip,.mode-strip,.view-strip,.zoom-stack,.model-strip {position:relative;inset:auto;transform:none}
+  .room-strip {grid-area:rooms;justify-content:center}
+  .view-strip {grid-area:views;justify-self:center}
+  .mode-strip {grid-area:mode;justify-self:end}
+  .zoom-stack {grid-area:zoom;flex-direction:row;justify-self:start}
+  .zoom-stack button:last-child {border:0;border-left:1px solid #ddd;border-radius:0 6px 6px 0}
+  .model-strip {grid-area:models;flex-direction:row;justify-self:center}
+  .gym .model-strip button {height:68px;width:88px}
+  .model-strip img {height:40px}
+  .dock {grid-template-columns:1fr 1fr;gap:12px 24px}
+  .space-tip {grid-column:auto;font-size:13px;line-height:20px}
+  .measure {border:0;padding:0;justify-content:space-between}
+  .buy>* {flex:1;white-space:nowrap}
 }
-@media(max-width:380px){.sp-meta button svg{display:none}.sp-meta button{font-size:11px}.sp-variants button{padding:4px 5px;gap:3px;font-size:11px}.sp-rooms button{font-size:11px}.sp-tools .sp-tool:first-child svg{display:none}.sp-info dl div{font-size:12px;gap:5px}}
-
-/* Every model can be previewed in a specific apartment room. */
-.choose-position {text-align:center;padding-block:32px}
-.choose-position>img {margin:auto;width:120px;height:96px;object-fit:contain}
-.choose-position h1 {margin:16px auto 8px;font-size:clamp(24px,3vw,40px);font-weight:600;line-height:1.2;letter-spacing:-.04em}
-.choose-position p {font-size:16px;color:var(--sub)}
-.choose-position>div {display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:32px auto;max-width:1120px}
-.choose-position button {display:block;text-align:left;border-radius:8px;cursor:pointer}
-.choose-position button img {display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
-.choose-position button span {display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:12px;font-size:20px;font-weight:600}
-.choose-position button:hover img {outline:2px solid #14c3ff}
-.has-studio :is(button,a),.sp-slider input {min-width:44px;min-height:44px}
-.pl-shell.has-studio {--bar:52px}
-.has-studio .pl-bar button {border-radius:6px}
-.has-studio .pl-lang {gap:4px}
-.has-studio .sp-tool,.has-studio .pl-tool {min-width:44px;min-height:44px}
-.has-studio .sp-edittools button {min-width:0}
-.has-studio .sp-pin {justify-content:end}
-.has-studio .sp-info,.has-studio .sp-panel {gap:12px}
-.has-studio .sp-foot {padding-top:12px}
-.has-studio .sp-slider {gap:8px}
-@media(max-width:650px) {
-  .has-studio .pl-schemes button span:first-child {display:none}
-  .has-studio .pl-schemes button span:last-child {display:inline}
-  .has-studio .pl-schemes button {font-size:12px;padding-inline:8px}
-  .has-studio .sp-canvas {top:52px}
-  .has-studio .sp-rooms button {font-size:12px}
-  .has-studio .sp-float .sp-tool {padding:0 4px}
-  .has-studio .sp-variants button {font-size:12px;padding-inline:4px}
-  .has-studio .sp-meta button {font-size:12px}
-  .has-studio .sp-meta button svg {display:none}
-  .has-studio .sp-tools {gap:0}
-  .has-studio .sp-number {padding-inline:8px;white-space:nowrap}
-  .has-studio .sp-switch button {padding:4px}
-  .has-studio .sp-hint {font-size:12px}
-  .has-studio .sp-foot {font-size:12px}
-  .has-studio .sp-world {scroll-margin-top:56px}
-  .choose-position {padding-block:24px}
-  .choose-position>div {grid-template-columns:1fr;gap:12px;margin-top:24px}
-  .choose-position button {display:flex;align-items:center;gap:16px;background:#f5f5f5;padding-right:16px}
-  .choose-position button img {width:108px;aspect-ratio:1.28}
-  .choose-position button span {margin-top:0;flex:1;font-size:16px}
-  .has-studio .pl-tb {padding-inline:8px}
-  .has-studio .pl-tb .pl-seg {padding:0;gap:0}
-  .has-studio .pl-tb .pl-seg button {padding-inline:4px}
-  .has-studio .pl-location {min-width:0}
-  .has-studio .pl-location strong {font-size:12px}
-  .has-studio .pl-selected {gap:4px}
-  .has-studio .pl-edit {gap:0}
-  .has-studio .pl-selected-name span {white-space:normal}
-  .has-studio .pl-selected-name {overflow:hidden}
-  .has-studio .pl-libtabs {height:48px}
+@media(max-width:640px) {
+  .intro {padding:12px 0}
+  .intro h1 {font-size:30px;line-height:32px;letter-spacing:-.045em}
+  .intro p {font-size:14px;line-height:20px;margin-top:4px;text-wrap:balance}
+  .theatre {margin-inline:-8px;gap:4px;padding:8px}
+  .stage {height:clamp(232px,calc(100svh - 584px),344px)}
+  .room-strip {padding:0;gap:0}
+  .gym .room-strip button {font-size:12px;line-height:16px;gap:4px;padding:0 6px}
+  .room-strip .segment svg,.apt svg:first-child {display:none}
+  .room-strip .segment {flex:1;justify-content:space-around}
+  .room-strip .segment button {flex:auto}
+  .gym .apt {padding:0 0 0 8px;gap:8px}
+  .gym .view-strip {align-self:center;justify-self:stretch;justify-content:center;background:none;padding:0;gap:4px}
+  .gym .view-strip button {font-size:12px;line-height:16px;flex:auto;padding:0 6px;gap:4px}
+  .gym .view-strip button[aria-pressed=true] {background:white;color:black}
+  .mode-strip {justify-self:stretch}
+  .mode-strip .segment {width:100%;padding:2px}
+  .gym .mode-strip button {flex:auto;padding:0 4px;font-size:13px;line-height:16px;gap:4px}
+  .zoom-stack,.model-strip {padding:2px}
+  .model-strip {justify-self:stretch;gap:0;margin-top:4px}
+  .gym .model-strip button {flex:1;min-width:0;width:auto;height:64px}
+  .model-strip img {height:36px}
+  .dock {grid-template-columns:1fr;padding:12px 0;gap:4px;border:0}
+  .identity {display:flex;justify-content:space-between;align-items:center;gap:4px}
+  .identity h2 {font-size:17px;line-height:24px}
+  .identity strong {font-size:15px;line-height:20px}
+  .measure {min-height:44px}
+  .measure b {font-size:16px;line-height:20px}
+  .measure span,.space-tip,.measure p {font-size:13px;line-height:20px}
+  .space-tip {padding:0;grid-row:4}
+  .buy {gap:8px;margin-block:4px}
+  .gym .buy .action {min-height:44px}
+  .buy .solid {flex:1.3}
+  .gym .one-more {top:calc(100% - 8px)}
 }
-@media(max-width:360px){
-  .has-studio .sp-head {flex-wrap:wrap}
-  .has-studio .sp-switch button {font-size:11px;padding-inline:2px}
-  .has-studio .sp-back {padding:0 4px}
-  .has-studio .sp-rooms button {font-size:11px}
-  .has-studio .pl-tb {flex-wrap:wrap}
+@media(max-width:389px) {
+  .gym .room-strip button {padding:0 4px}
+  .gym .room-strip .apt {padding-left:6px;padding-right:0}
+  .mode-strip svg {display:none}
+  .intro h1 {font-size:28px;line-height:32px}
+  .intro p {font-size:13px}
 }
-.has-studio .pl-wiz>.pl-tool {min-width:44px}
-.has-studio .sp-cta>button {min-height:44px}
+@media(max-width:355px) {
+  .room-strip .apt svg {display:none}
+  .gym .room-strip button {white-space:normal;min-width:44px}
+  .gym .mode-strip button {font-size:12px}
+  .intro p {font-size:12px}
+}

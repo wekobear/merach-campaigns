@@ -9,7 +9,7 @@ function texture(draw,n=256){
  return t
 }
 // Layered haze seen through the glazing, with a stable skyline on each elevation.
-function windowView(seed){
+export function windowView(seed){
  return texture((c,n)=>{
   const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
   const sky=c.createLinearGradient(0,0,0,n)
@@ -40,7 +40,7 @@ function windowView(seed){
   c.fillStyle=glow;c.fillRect(0,0,n,n)
  })
 }
-function curtains(group,m,width,sill){
+export function curtains(group,m,width,sill){
  const cloth=new T.PlaneGeometry(1,1,40,8)
  const pos=cloth.attributes.position
  for(let i=0;i<pos.count;i++){

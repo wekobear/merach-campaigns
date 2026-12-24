@@ -1,316 +1,218 @@
-import {ArrowRight,ArrowUpRight,Check,Plus,Ruler,Bike,Footprints,Waves} from 'lucide'
-import {rooms, pairs, storage, activities, filtersFor, filterProducts, recommend, toggleComparison} from './guidance.js'
-import {GEAR} from './plans.js'
+import {ArrowUp, ArrowUpRight, ArrowRight, Check, Plus, X, Box, ChevronDown, Sparkles, Globe, Bike, Waves, Dumbbell, Footprints, MoveRight} from 'lucide'
+import {rooms, storage, activities, all, filterProducts, recommend, toggleComparison, dimension, area, price} from './guidance.js'
+import {defaultRoom} from './layout.js'
+import {makeSpace} from './Space.jsx'
 
-export function scrollToSection(id, instant=false) {
-  requestAnimationFrame(() => {
-    const element = document.getElementById(id)
-    if(!element)return
-    element.focus({preventScroll:true})
-    element.scrollIntoView({behavior:instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})
+function jump(id) {
+  requestAnimationFrame(()=>{
+    const target=document.getElementById(id)
+    target.focus({preventScroll:true})
+    target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   })
 }
 
-export function makeCampaign(React, {Button,Header,Footer,Collapse}, asset, Icon, Context) {
-  const {useState,useContext,useImperativeHandle} = React
-  const CampaignContext = React.createContext(null)
-  const image = path => asset('./assets/'+path)
-  const price = p => p.price == null ? null : '$'+p.price.toFixed(2)
-  const cta = {primary:'gym-button', outline:'gym-button outline-action', white:'gym-button light-action', 'outline-white':'gym-button inverse-action'}
-  function Action({variant='primary', ...props}) {
-    return <Button shape="rounded" variant={variant} className={cta[variant]} {...props}/>
-  }
-  function Detail({item, children, className='gym-button outline-action'}) {
-    const {t} = useContext(CampaignContext)
-    return <a href={item.url} target="_blank" rel="noopener noreferrer" className={className}>{children || t('查看商品','View product')}<Icon i={ArrowUpRight} size={16}/></a>
-  }
-  function Try({item,from='product-'+item.id,room}) {
-    const {t,choose,selected} = useContext(CampaignContext)
-    return GEAR.includes(item.id) && <Action data-try={item.id} onClick={()=>choose(item.id,room ?? selected,from)}>{t('放进空间试试','Try in my space')}</Action>
-  }
-  function Photo({item}) {
-    return item.image && <img alt={item.name} src={image('small-space/'+item.image)}/>
-  }
-  function Hero() {
-    const {t,shop} = useContext(CampaignContext)
-    return <section className="gym-hero">
-      <div className="gym-copy">
-        <h1>{t('小空间，也能自在运动。','A full home gym in a small space.')}</h1>
-        <p>{t('先选房间，再挑器材。购买前，看看放在家里的效果。','Pick a room, explore equipment, and see how it fits before you buy.')}</p>
-        <div className="gym-actions">
-          <Action onClick={()=>scrollToSection('rooms')}>{t('按房间探索','Explore by Room')}</Action>
-          <Action variant="outline" onClick={()=>shop()}>{t('选购紧凑型器材','Shop compact equipment')}</Action>
-        </div>
-      </div>
-      <img fetchPriority="high" src={image('scene-walk-strength.png')} alt={t('客厅中的走步机与训练凳','A walking pad and weight bench by a living room sofa')}/>
-    </section>
-  }
-  function Rooms() {
-    const {t,selected,select,shop,product} = useContext(CampaignContext)
-    const room = rooms[selected]
-    return <section id="rooms" tabIndex={-1} className="ss-wrap gym-block">
-      <h2>{t('你打算在哪里运动？','Where will you work out?')}</h2>
-      <div className="room-tiles" role="group" aria-label={t('选择房间','Choose a room')}>
-        {Object.entries(rooms).map(([key,r])=><button key={key} data-space={key} aria-pressed={selected===key}
-          aria-controls="room-detail" onClick={()=>{select(key);scrollToSection(matchMedia('(max-width:767px)').matches?'room-detail':'rooms')}}>
-          <img src={image(r.thumb || r.photo)} alt=""/>
-          <span>{t(...r.label)}<i><Icon i={key===selected ? Check : ArrowRight} size={18}/></i></span>
-        </button>)}
-      </div>
-      <div id="room-detail" tabIndex={-1} aria-live="polite">
-        {room && <article className="room-scene" key={selected}>
-          <div className="room-image">
-            <img src={image(room.photo)} alt={t(...room.label)}/>
-            <span>{t('场景示意','Illustration')}</span>
-            {room.pins.map(([id,x,y])=><button key={id} data-hotspot={id} className="room-pin"
-              aria-label={t('查看 ','Explore ')+product(id).name} title={product(id).name}
-              style={{left:x+'%',top:y+'%'}} onClick={()=>shop(selected,id)}><i><Icon i={Plus} size={18}/></i></button>)}
-          </div>
-          <div className="room-copy">
-            <h3>{t(...room.label)}</h3>
-            <p>{t(...room.tip)}</p>
-            <div className="room-check">
-              <Icon i={Ruler} size={20}/><div>{t(...room.example)}
-                {selected!=='living' && <small>{t('仅计机身，运动和安全净空需另留。','Machine footprint only. Allow extra space for movement and safety.')}</small>}
-              </div>
-            </div>
-            <p className="room-picks">{t('推荐型号','Recommended')} <strong>{room.ids.join(' · ')}</strong></p>
-            <Action onClick={()=>shop(selected)}>{t('选购这个房间的器材','Shop This Room')}<Icon i={ArrowRight}/></Action>
-          </div>
-        </article>}
-      </div>
-    </section>
-  }
+export function makeCampaign(React,{Button,Collapse},asset,Icon,Context) {
+  const {useState,useContext,useRef,useEffect}=React
+  const Store=React.createContext(null)
+  const image=path=>asset('./assets/'+path)
+  const photo=p=>image('small-space/'+p.image)
+  const iconFor={Walking:Footprints,Rowing:Waves,Cycling:Bike,Strength:Dumbbell}
 
-  const initialFinder = {step:0,goal:'Any',method:'Any',room:null}
-  function Finder() {
-    const {t,goals,label,shop,products,selected,answers,setAnswers,compare} = useContext(CampaignContext)
-    const {step,goal,method} = answers
-    const field = ['goal','method','room'][step]
-    const room = answers.room ?? selected ?? 'bedroom'
-    const update = change => setAnswers(prev=>({...prev,...change}))
-    const advance = step => {update({step,room:step===3 ? room : answers.room});scrollToSection('fit')}
-    const steps = [t('运动目标','Your goal'),t('收纳偏好','Storage'),t('使用房间','Your room')]
-    const options = [
-      goals.map(g=>[g.key,g.label]),
-      [...storage.map(m=>[m,label(m)]),['Any',t('灵活收纳或暂不确定','Flexible / not sure')]],
-      Object.entries(rooms).map(([key,r])=>[key,t(...r.label)])
-    ]
-    const {pick,alternative,companion} = recommend(products,{goal,method,room})
-    return <section id="fit" tabIndex={-1} className="ss-wrap gym-block">
-      <div className="gym-section-head">
-        <h2>{t('三步找到合适的器材','Find your fit in three steps')}</h2>
-        <button className="gym-link" onClick={()=>shop()}>{t('跳过问答，直接选购','Skip to equipment')}<Icon i={ArrowRight}/></button>
+  function ProductLink({item,children,className='action solid'}) {
+    const {t}=useContext(Store)
+    return <a className={className} href={item.url} target="_blank" rel="noopener noreferrer">
+      {children||t('查看商品','View Product')}<Icon i={ArrowUpRight} size={16}/>
+    </a>
+  }
+  function CompareButton({id,studio=false}) {
+    const {t,checked,toggle}=useContext(Store)
+    const active=checked.includes(id),full=checked.length===3&&!active
+    return <Button variant="outline" shape="rounded" className={studio?'action stroked':'action check-item'}
+      data-compare={id} aria-pressed={active} disabled={full} onClick={()=>toggle(id)}
+      title={full?t('请先移除一款','Remove a model to add another'):undefined}>
+      <Icon i={active?Check:Plus} size={16}/>{active?t('已加入','Added'):t('对比','Compare')}
+    </Button>
+  }
+  const Space=makeSpace(React,Store,Icon,photo,ProductLink,CompareButton)
+
+  function Product({item:p,badge}) {
+    const {t,label,preview,cm}=useContext(Store)
+    return <article className={(p.image?'featured':'compact')+(badge?' matched':'')} data-product={p.id}>
+      {p.image?<button className="preview" data-try={p.id} onClick={()=>preview(p.id)}>
+        <img src={photo(p)} alt={p.name}/>
+        <span><Icon i={Box} size={16}/>{t('3D 试摆','Preview in 3D')}</span>
+      </button>:<div className="activity-mark"><Icon i={iconFor[p.type]} size={24}/></div>}
+      {badge&&<b className="badge" data-badge={badge}>{badge==='pick'?t('首选','Top Pick'):t('推荐搭配','Pair With')}</b>}
+      <div className="product-name">
+        <h3>{p.name}</h3>
+        <p>{label(p.method)}{p.open?' · '+area(p.open,cm):''}</p>
       </div>
-      {step<3 ? <div className="finder">
-        <ol>{steps.map((name,i)=><li key={i} aria-current={i===step?'step':undefined} data-done={step>i}><b>{step>i?<Icon i={Check} size={16}/>:i+1}</b>{name}</li>)}</ol>
-        <fieldset key={step}>
-          <legend>{[t('你希望达成什么目标？','What would you like to achieve?'),t('运动后准备收在哪里？','Where will you put it after your workout?'),t('你打算在哪里运动？','Where will you work out?')][step]}</legend>
-          {options[step].map(([key,text])=><label key={key}>
-            <input type="radio" name="finder" value={key} checked={key===[goal,method,room][step]} onChange={()=>update({[field]:key})}/>{text}
-          </label>)}
-        </fieldset>
-        <div className="gym-actions">
-          {step>0 && <Action variant="outline" onClick={()=>advance(step-1)}>{t('上一步','Back')}</Action>}
-          <Action onClick={()=>advance(step+1)}>{step===2?t('查看推荐','See my recommendations'):t('继续','Continue')}<Icon i={ArrowRight}/></Action>
-        </div>
-      </div> : <div className="finder-result" aria-live="polite">
-        <p>{t(...rooms[room].label)} · {goals.find(g=>g.key===goal).label} · {method==='Any'?t('灵活收纳','Flexible storage'):label(method)}</p>
-        <div className="recommendations">
-          {[pick,alternative].map((item,i)=><article key={item.id} data-result={item.id}>
-            <b>{i?t('另一个选择','Another option'):t('首选','Your pick')}</b>
-            {item.image && <div className="result-photo"><Photo item={item}/></div>}
-            <h3>{item.name}</h3>
-            <p>{item.best} · {label(item.method)}</p>
-            {method!=='Any' && <p>{method===item.method?t('符合你的收纳偏好。','Matches your storage preference.'):t('这种收纳方式不同，请另外确认收纳位置。','This storage method differs from your choice. Check where it can go.')}</p>}
-            <div className="result-actions">
-              <div className="gym-actions"><Try item={item} room={room} from="fit"/><Detail item={item}/></div>
-              <button className="gym-link" onClick={()=>compare([pick.id,alternative.id])}>{t('对比参数','Compare')}</button>
-            </div>
-          </article>)}
-          <article data-result="pair"><b>{t('搭配方案','Matching set')}</b>
-            {pick.image && companion.image && <div className="result-photo"><Photo item={pick}/><Photo item={companion}/></div>}
-            <h3>{pick.id} + {companion.id}</h3>
-            <p>{t('搭配不同训练方式，分别核对两件器材的占地和收纳位置。','Combine complementary workouts. Check each footprint and storage spot separately.')}</p>
-            <div className="result-actions">
-              {[pick,companion].map(item=><Detail key={item.id} className="gym-link" item={item}>{t('查看 ','View ')}{item.name}</Detail>)}
-            </div>
-          </article>
-        </div>
-        <p>{t('建议仅供选购参考。请亲自测量最窄开口和运动净空。','These are suggestions. Measure the actual opening and exercise clearance before you buy.')}</p>
-        <button className="gym-link" onClick={()=>{setAnswers(initialFinder);scrollToSection('fit')}}>{t('重新选择','Start again')}</button>
-      </div>}
-    </section>
+      <div className="product-actions">
+        {p.price!=null&&<strong>{price(p)}</strong>}
+        <ProductLink item={p} className="action see-product"/>
+        <CompareButton id={p.id}/>
+      </div>
+    </article>
   }
 
   function Catalog() {
-    const {t,label,filters,setFilters,products,shop} = useContext(CampaignContext)
-    const list = filterProducts(products,filters)
-    const room = rooms[filters.room]
-    const facets = [[t('收纳方式','Storage'),'method',storage],[t('运动方式','Activity'),'type',activities]]
-    const groups = [[t('走步、跑步与骑行','Walk, Run & Ride'),['Walking','Cycling']],
-      [t('划船、力量与踏步','Row, Strengthen & Step'),['Rowing','Strength']]]
-    return <section id="shop" tabIndex={-1} className="ss-wrap gym-block">
-      <div className="gym-section-head">
-        <h2>{t('选购紧凑型器材','Shop compact equipment')}</h2>
-        <div className="gym-selection" aria-live="polite">
-          {room && <span data-filter-room={filters.room}>{t(...room.label)}</span>}
-          {(room || filters.type!=='All' || filters.method!=='All') && <button className="gym-link" onClick={()=>shop()}>{t('查看全部','View all')}</button>}
-        </div>
+    const {t,label,filters,changeFilters,room,sku,products,product}=useContext(Store)
+    const [match,setMatch]=useState(false)
+    const list=filterProducts(products,filters)
+    const {pick,pair}=recommend(list,filters.room==='All'?room:filters.room,sku)
+    const outside=pair&&!list.some(p=>p.id===pair)
+    const fields=[
+      ['room',t('空间','Space'),Object.entries(rooms).map(([k,v])=>[k,t(...v.label)])],
+      ['method',t('收纳','Storage'),storage.map(k=>[k,label(k)])],
+      ['type',t('目标','Goal'),Object.entries(activities).map(([k,v])=>[k,t(...v)])]
+    ]
+    const filtered=Object.values(filters).some(v=>v!=='All')
+    const badges=match&&pick?{[pick]:'pick',[pair]:'pair'}:{}
+    const rank=p=>p.id===pick?0:p.id===pair?1:2
+    const cards=match?[...list].sort((a,b)=>rank(a)-rank(b)):list
+    const card=p=><Product item={p} key={p.id} badge={badges[p.id]}/>
+    return <section className="workbench wrap" id="shop" tabIndex={-1}>
+      <div className="shop-heading">
+        <h2>{t('选购器材','Shop equipment')} <span aria-live="polite">({list.length})</span></h2>
+        <Button className="action match" aria-pressed={match} data-match="" onClick={()=>setMatch(!match)} disabled={!pick}>
+          <Icon i={Sparkles}/>{match?t('取消推荐','Clear match'):t('帮我选','Quick match')}
+        </Button>
       </div>
-      <div className="gym-filters">
-        {facets.map(([name,key,values])=>
-          <div key={key} role="group" aria-label={name} data-filter={key}><strong>{name}</strong>
-            {['All',...values].map(v=><button key={v} aria-pressed={filters[key]===v} onClick={()=>setFilters({...filters,[key]:v})}>{label(v)}</button>)}
-          </div>)}
-        {facets.map(([name,key,values])=>
-          <label key={key}>{name}
-            <select value={filters[key]} data-select={key} onChange={e=>setFilters({...filters,[key]:e.target.value})}>
-              {['All',...values].map(v=><option key={v} value={v}>{label(v)}</option>)}
-            </select>
-          </label>)}
+      <div className="facets">
+        {fields.map(([key,name,options])=><label key={key} data-active={filters[key]!=='All'}>
+          <span>{name}</span><select value={filters[key]} data-select={key}
+            onChange={e=>changeFilters({...filters,[key]:e.target.value})}>
+            <option value="All">{t('全部','All')}</option>
+            {options.map(([k,v])=><option value={k} key={k}>{v}</option>)}
+          </select><Icon i={ChevronDown} size={16}/>
+        </label>)}
+        {filtered&&<button className="text-action" data-clear="" onClick={()=>changeFilters(all)}><Icon i={X} size={16}/>{t('清空筛选','Clear filters')}</button>}
       </div>
-      {!list.length && <div role="status" className="empty-selection">{t('当前筛选条件下没有匹配的器材，请调整选项或查看全部。','No models match these filters. Change a filter or choose View all.')}</div>}
-      <div className={room?'by-room':''} style={{'--models':list.length}}>
-      {groups.map(([title,types])=>{
-        const items = list.filter(p=>types.includes(p.type))
-        if(!items.length)return null
-        return <div key={title} className="equipment-group" style={{'--count':items.length}}>
-          <h3>{title}</h3>
-          <div className="equipment-list">
-            {items.map(item=><article key={item.id} className={item.image?'equipment-photo':'equipment-row'} id={'product-'+item.id} tabIndex={-1} data-product={item.id}>
-              {item.image && <div className="equipment-art"><Photo item={item}/></div>}
-              <div className="equipment-name">
-                <h4>{item.name}</h4>
-                <p>{label(item.method)} · {item.best}</p>
-              </div>
-              {item.price!=null && <strong>{price(item)}</strong>}
-              <div className="gym-actions"><Try item={item} room={filters.room}/><Detail item={item}/></div>
-            </article>)}
-          </div>
-        </div>
-      })}
+      {pick?<div className="suggestion" aria-live="polite">
+        <span>{match?t('首选','Top Pick'):t('搭配建议','Pairing idea')} <b>{pick}</b></span>
+        <Icon i={match?MoveRight:Plus} size={16}/>
+        <ProductLink item={product(pair)} className="pair-link">{match&&outside?t('推荐搭配 · ','Pair With · '):''}{product(pair).name}</ProductLink>
+        <small>{outside&&match?t('搭配款在筛选范围外。','Companion outside filters. '):''}{t('仅供参考。单独销售，无捆绑或折扣。','Suggestion only. Sold separately, no bundle or discount.')}</small>
+      </div>:<p className="empty" role="status">{t('没有符合这些条件的器材，请调整或清空筛选。','No matches. Change a filter or clear filters to see all equipment.')}</p>}
+      <div className="catalog">
+        {match&&cards.slice(0,outside?1:2).map(card)}
+        {cards.filter(p=>p.image&&!badges[p.id]).map(card)}
+        {cards.filter(p=>!p.image&&!badges[p.id]).map(card)}
       </div>
-      <p className="gym-note">{t('价格仅为美国市场参考价，实时价格、库存与规格请查看商品页。','Reference US prices only. Check each product page for current prices, availability and full specifications.')}</p>
+      <p className="note">{t('仅列出已有的美国参考价和原图。占地只计机身。请到商品页核实价格、库存、规格及安全净空。','US reference prices and photos shown where available. Footprints exclude exercise clearance. Check product pages for prices, stock and specifications.')}</p>
     </section>
   }
 
-  function Compare() {
-    const {t,label,products,checked,setChecked} = useContext(CampaignContext)
-    const missing = t('查看说明书','Check guide')
-    const dims = v => v ? v.join(' × ')+' in' : t('查看商品指南','Check product guide')
-    return <section id="compare" tabIndex={-1} className="ss-wrap gym-block">
-      <h2>{t('购买前对比型号','Compare before you buy')}</h2>
-      <div className="gym-section-head">
-        <p>{t('最多选择 3 款，不勾选时显示全部型号。','Choose up to three models. Leave all unchecked to see every model.')}</p>
-        <Action variant="outline" onClick={()=>setChecked([])} disabled={!checked.length}>{t('重置','Reset')}</Action>
-      </div>
-      <div className="comparison-select" role="group" aria-label={t('选择型号','Choose models')}>
-        {products.map(({id})=><label key={id}><input type="checkbox" value={id} checked={checked.includes(id)}
-          disabled={checked.length===3 && !checked.includes(id)} onChange={()=>setChecked(toggleComparison(checked,id))}/>{id}</label>)}
-      </div>
-      <p className="compare-hint">{t('左右滑动查看完整参数。','Swipe across the table for more details.')}</p>
-      <div className="comparison-table" role="region" aria-label={t('型号对比','Model comparison')} tabIndex={0}>
-        <table>
-          <thead><tr>{[t('型号','Model'),t('展开尺寸（长 × 宽 × 高）','In use (L × W × H)'),t('收纳尺寸（长 × 宽 × 高）','Stored (L × W × H)'),t('收纳方式','Storage format'),t('额定承重','Rated capacity'),t('电源插座','Outlet required'),t('参考价格','Reference price'),t('适用特点','Best for')].map(text=><th key={text} scope="col">{text}</th>)}</tr></thead>
-          <tbody>{products.filter(p=>!checked.length || checked.includes(p.id)).map(p=><tr key={p.id}>
-            <th scope="row"><Detail item={p} className="gym-link">{p.id}</Detail></th>
-            <td>{dims(p.open)}</td><td>{dims(p.store)}</td><td>{label(p.method)}</td>
-            <td>{p.capacity ?? missing}</td><td>{p.outlet ? label(p.outlet) : missing}</td>
-            <td>{price(p) ?? t('查看商品页','Check product')}</td><td>{p.best}</td>
-          </tr>)}</tbody>
-        </table>
-      </div>
-    </section>
-  }
-  function Sets() {
-    const {t,product,label} = useContext(CampaignContext)
-    return <section id="sets" tabIndex={-1} className="ss-wrap gym-block">
-      <h2>{t('打造你的运动组合','Build your workout set')}</h2>
-      <p>{t('以下仅为搭配建议。商品单独购买，无套装定价、组合优惠或一键购买承诺。请分别核对占地与收纳要求。','These are pairing ideas. Check space and storage for each item separately. Items are sold individually, with no bundle pricing, promised discount or one-click checkout.')}</p>
-      <div className="gym-sets">{pairs.map(([title,a,b])=><article key={a+b}>
-        <h3>{t(...title)}</h3>
-        {[product(a),product(b)].map(item=><Detail key={item.id} item={item} className="set-item">
-          <span>{item.name}<small>{label(item.method)}{item.price != null && ' · '+price(item)}</small></span>
-        </Detail>)}
-      </article>)}</div>
-    </section>
-  }
-  function Questions({items}) {
-    return <Collapse accordion className="gym-questions" items={items.map(([title,content],i)=>({title,content,key:String(i)}))}/>
-  }
-  function Guides() {
-    const {t,faq,apartment,shop,setAnswers} = useContext(CampaignContext)
+  function Comparison() {
+    const {checked,t,product,toggle,reset,label,cm}=useContext(Store)
+    const drawer=useRef(null)
+    const items=checked.map(product)
+    const missing=t('查看说明书','Check guide')
+    const sizes=(p,key)=>dimension(p[key],cm)||(p.id==='P14'?t('请核实 P14 尺寸','Verify P14 dimensions'):missing)
+    const specs=[
+      [t('展开（长 × 宽 × 高）','Workout (L × W × H)'),p=>sizes(p,'open')],
+      [t('收纳（长 × 宽 × 高）','Stored (L × W × H)'),p=>sizes(p,'store')],
+      [t('收纳方式','Storage'),p=>label(p.method)],
+      [t('额定承重','Rated capacity'),p=>p.capacity??missing],
+      [t('需要插座','Outlet required'),p=>p.outlet?label(p.outlet):missing],
+      [t('参考价格','Reference price'),p=>price(p)??t('查看商品页','Check product')],
+      [t('特点','Best for'),p=>p.best]
+    ]
+    function clear(){drawer.current.close();reset()}
+    if(items.length<2)return null
     return <>
-      <section id="apartment" tabIndex={-1} className="ss-wrap gym-block">
-        <h2>{t('公寓健身，兼顾邻里感受','Apartment fitness, with your neighbors in mind')}</h2>
-        <div className="gym-noise">
-          <img src={image('home-v3/v3/corner-gym.webp')} alt={t('公寓一角的健身车','Cycling in an apartment corner')}/>
-          <div>
-            {[[Footprints,t('走步与跑步','Walking & running'),t('脚步冲击、电机声和跑台振动都可能传到楼下。','Footfalls, motor sound and deck vibration can travel through the floor.')],
-              [Bike,t('骑行','Cycling'),t('留意踩踏和支撑脚的振动，将车放平。','Pedaling and uneven support feet can transmit vibration. Keep the bike level.')],
-              [Waves,t('划船','Rowing'),t('注意水箱里的水声，以及滑座沿导轨运动时的声音。','Listen for water moving in the tank and the seat sliding along the rail.')]].map(([icon,title,text])=>
-                <div key={title}><Icon i={icon} size={24}/><div><h3>{title}</h3><p>{text}</p></div></div>)}
-            <p>{t('选择合适的地垫，遵守楼内安静时段。暂无可核实的跨机型分贝对比，任何机型均不保证静音。','Use a suitable floor mat and respect quiet hours. There is no verified decibel comparison across models. No model is guaranteed silent.')}</p>
+      <aside className="compare-bar" aria-label={t('待对比','Comparison list')}>
+        {items.map(p=><button key={p.id} onClick={()=>toggle(p.id)} aria-label={t('移除 ','Remove ')+p.id}>{p.id}<Icon i={X} size={14}/></button>)}
+        <Button className="action solid" onClick={()=>drawer.current.showModal()} aria-haspopup="dialog">{t('对比','Compare')} ({items.length})</Button>
+      </aside>
+      <dialog id="compare" ref={drawer} aria-labelledby="compare-heading" style={{'--count':items.length}}
+        onClick={e=>{if(e.target===drawer.current)drawer.current.close()}}>
+        <div>
+          <div className="drawer-heading">
+            <h2 id="compare-heading">{t('型号对比','Compare models')}</h2>
+            <button className="text-action" onClick={clear}>{t('重置','Reset')}</button>
+            <button aria-label={t('关闭','Close')} onClick={()=>drawer.current.close()}><Icon i={X} size={22}/></button>
           </div>
+          <div className="spec-names">{items.map(p=><ProductLink key={p.id} item={p} className="spec-id">{p.id}</ProductLink>)}</div>
+          <dl>{specs.map(([name,value])=><div key={name}>
+            <dt>{name}</dt>
+            {items.map(p=><dd key={p.id} aria-label={p.id+' '+name}>{value(p)}</dd>)}
+          </div>)}</dl>
         </div>
-        <h3>{t('公寓使用常见问题','Living with it in an apartment')}</h3>
-        <Questions items={apartment}/>
-      </section>
-      <section id="faq" tabIndex={-1} className="ss-wrap gym-block">
-        <h2>{t('常见问题','Frequently asked questions')}</h2>
-        <Questions items={faq.slice(0,5)}/>
-        <p className="gym-note">{t('收纳方向和安全距离均以具体型号说明书为准。','Follow your model’s manual for storage orientation and safety clearances.')}</p>
-      </section>
-      <section className="gym-end">
-        <h2>{t('小空间，大可能。','Small space. Big possibilities.')}</h2>
-        <p>{t('找到适合你家的健身器材组合。','Find an equipment setup that works for your home.')}</p>
-        <div className="gym-actions">
-          <Action variant="white" onClick={()=>{setAnswers(initialFinder);scrollToSection('fit')}}>{t('开始问答','Start the finder')}</Action>
-          <Action variant="outline-white" onClick={()=>shop()}>{t('选购全部紧凑型器材','Shop all compact equipment')}</Action>
-        </div>
-      </section>
+      </dialog>
     </>
   }
 
-  return function Campaign({data,actions}) {
-    const {t,zh,go,choose} = useContext(Context)
-    const [selected,setSelected] = useState(null)
-    const [filters,setFilters] = useState(filtersFor)
-    const [answers,setAnswers] = useState(initialFinder)
-    const [checked,setChecked] = useState([])
-    function select(key) {
-      setSelected(key)
-      if(answers.step<3)setAnswers({...answers,room:null})
-      if(filters.room && filters.room!==key)setFilters(filtersFor())
-    }
-    function shop(room=null, id=null) {
-      setFilters(filtersFor(room))
-      scrollToSection(id?'product-'+id:'shop')
-    }
-    function compare(ids) {
-      setChecked(ids)
-      scrollToSection('compare')
-    }
-    useImperativeHandle(actions,()=>({shop(room){
-      if(room)select(room)
-      shop(room)
-    },compare}))
-    const product = id => data.products.find(item=>item.id===id)
-    const nav = [
-      [t('按房间选购','Shop by room'),'rooms'], [t('帮我选器材','Find my fit'),'fit'],
-      [t('选购器材','Shop equipment'),'shop'], [t('对比型号','Compare'),'compare'],
-      [t('公寓指南','Apartment guide'),'apartment'], [t('常见问题','FAQ'),'faq']
-    ].map(([label,id])=>({label,href:'#'+id}))
-    return <CampaignContext.Provider value={{...data,t,product,choose,selected,select,filters,setFilters,shop,answers,setAnswers,checked,setChecked,compare}}>
-      <div className="ss-page gym-page">
-        <Header homeHref="https://merachfit.com" logo={<img className="ss-logo" src={image('logo/logo-en.svg')} alt="MERACH"/>}
-          items={nav} account={{label:t('切换到英文','Switch to Chinese'),icon:<span>{t('EN','中文')}</span>,onClick:()=>go({zh:!zh},true)}}
-          searchItems={data.products.map(p=>({label:p.name, href:p.url, keywords:p.id+' '+p.best}))}
-          menuLabel={t('菜单','Menu')} searchLabel={t('搜索','Search')} searchPlaceholder={t('搜索指南或商品','Find a guide or product')} emptyText={t('未找到匹配结果','No matching results')} closeLabel={t('关闭','Close')}/>
-        <main><Hero/><Rooms/><Finder/><Catalog/><Compare/><Sets/><Guides/></main>
-        <Footer support={{title:t('探索','Explore'),items:nav}} company={{title:'MERACH',items:[{label:t('访问官网','Visit MERACH'),href:'https://merachfit.com'},{label:t('联系客服','Contact support'),href:'mailto:support@merach.com'}]}} legal={t('© MERACH · 小空间健身器材指南','© MERACH · Small-space equipment guide')}/>
+  function Guides() {
+    const {t,apartment,faq,tab,setTab,active,setActive}=useContext(Store)
+    const noise=t('脚步、电机和跑台振动可能传到楼下。骑行时注意踩踏和支撑脚，划船时留意水声与滑座声。任何型号均不保证静音。','Footfalls, motors and deck vibration can travel downstairs. Bikes can transmit pedal vibration through the feet. Rowers can produce water and sliding seat sounds. No model is guaranteed silent.')
+    const groups=[
+      [t('公寓与噪声','Apartment & Noise'),[[apartment[0][0],apartment[0][1]+' '+noise],...apartment.slice(1)]],
+      [t('尺寸与收纳','Sizing & Storage'),faq.slice(0,5)]
+    ]
+    return <section id="faq" className="wrap answers" tabIndex={-1}>
+      <h2>{t('公寓与空间常见问题','Apartment & Space FAQ')}</h2>
+      <div>
+        <div className="segment" role="group" aria-label={t('问题类别','Topics')}>
+          {groups.map(([name],i)=><button key={i} data-topic={i} aria-pressed={tab===i} onClick={()=>{setActive([]);setTab(i)}}>{name}</button>)}
+        </div>
+        <Collapse className="questions" accordion activeKeys={active} onChange={setActive}
+          items={groups[tab][1].map(([title,content],i)=>({key:String(i),title,content}))}/>
       </div>
-    </CampaignContext.Provider>
+    </section>
+  }
+
+  return function Campaign({data}) {
+    const {t,zh,go,sku:initial,room:first}=useContext(Context)
+    const sku=initial||'W50'
+    const [space,setSpace]=useState(first&&first!=='apartment'?first:defaultRoom[sku])
+    const [filters,setFilters]=useState(first?{...all,room:first}:all)
+    const [checked,setChecked]=useState([])
+    const [cm,setCm]=useState(zh)
+    const [tab,setTab]=useState(0)
+    const [active,setActive]=useState([])
+    const [previewKey,setPreviewKey]=useState(0)
+    const product=id=>data.products.find(p=>p.id===id)
+    function changeFilters(next) {
+      setFilters(next)
+      if(next.room!=='apartment'&&next.room!=='All')setSpace(next.room)
+    }
+    function preview(id) {
+      go({sku:id,room:space},true)
+      setPreviewKey(v=>v+1)
+      jump('studio')
+    }
+    function tips(){setTab(0);setActive(['0']);jump('faq')}
+    function browse(){changeFilters(all);jump('shop')}
+    useEffect(()=>{
+      if(first&&first!=='apartment')setSpace(first)
+    },[first])
+    return <Store.Provider value={{...data,t,zh,sku,room:space,product,preview,previewKey,tips,
+      selectRoom:room=>{changeFilters({...filters,room});go({sku,room},true)},
+      selectModel:id=>go({sku:id,room:space},true),
+      filters,changeFilters,checked,toggle:id=>setChecked(ids=>toggleComparison(ids,id)),reset:()=>setChecked([]),
+      cm,setCm,tab,setTab,active,setActive}}>
+      <div className={'gym'+(checked.length>=2?' has-bar':'')}>
+        <header className="wrap mast">
+          <a href="https://merachfit.com"><img alt="MERACH" width="140" height="18" src={image('logo/logo-en.svg')}/></a>
+          <nav>
+            <button onClick={()=>jump('shop')}>{t('器材','Equipment')}</button>
+            <button onClick={()=>jump('faq')}>FAQ</button>
+            <button data-lang="" onClick={()=>go({zh:!zh,room:space,sku},true)} aria-label={t('Switch to English','切换到中文')}><Icon i={Globe} size={16}/>{zh?'EN':'中文'}</button>
+          </nav>
+        </header>
+        <main>
+          <Space browse={browse}/>
+          <Catalog/>
+          <Guides/>
+        </main>
+        <footer><div className="wrap">
+          <h2>{t('小空间，大可能。','Small space. Big possibilities.')}</h2>
+          <Button className="action light" variant="white" onClick={()=>jump('studio')}>{t('回到 3D 试摆','Back to 3D Studio')}<Icon i={ArrowUp} size={16}/></Button>
+          <Button className="action inverse" variant="outline-white" onClick={browse}>{t('浏览全部器材','Browse All Equipment')}<Icon i={ArrowRight} size={16}/></Button>
+        </div></footer>
+        <Comparison/>
+      </div>
+    </Store.Provider>
   }
 }

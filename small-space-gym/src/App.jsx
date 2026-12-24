@@ -1,7 +1,6 @@
 import {ArrowLeft,ArrowRight,ArrowUpRight,ChevronDown,Check,Box,Undo2,Redo2,RotateCw,Trash2,Plus,Minus,Maximize2,Scan,Map,ShoppingBag,Sofa,X,PackageOpen,Hand,Move,LayoutDashboard,ChevronLeft,ChevronRight,RefreshCw,Focus,Globe} from 'lucide'
-import {makeCampaign,scrollToSection} from './Campaign.jsx'
+import {makeCampaign} from './Campaign.jsx'
 import {rooms} from './guidance.js'
-import {makeSpace} from './Space.jsx'
 import {createStudio} from './studio.js'
 import {GEAR,FURN,LABELS,PLANS,initialItems,valid,findSpot,sizes,stowed,obj,snapUnderBed,underBed} from './plans.js'
 import {drawPlan} from './DrawPlan.jsx'
@@ -9,7 +8,6 @@ import {drawPlan} from './DrawPlan.jsx'
 export function makeApp(React,kit,asset,content){
  const {useState,useEffect,useLayoutEffect,useRef,useContext}=React
  const Context=React.createContext(null)
- const Original=makeSpace(React,kit.Button,asset)
  const Campaign=makeCampaign(React,kit,asset,Icon,Context)
  const logo=asset('./assets/logo/logo-en.svg')
  const photo=type=>asset('./assets/small-space/'+type.toLowerCase()+'.jpg')
@@ -37,22 +35,10 @@ export function makeApp(React,kit,asset,content){
    const {scheme,zh,go,t}=useContext(Context)
    return <div className="pl-bar"><div className="ss-wrap">
     <div className="pl-schemes" role="group" aria-label={t('切换方案','Design options')}>
-      {[1,2].map(n=><button key={n} data-scheme={n} aria-pressed={scheme===n} onClick={()=>go({scheme:n},true)}><span>{n===1?'3D':'2D / 3D'}</span><span>{n===1?t('全屋体验','Home tour'):t('空间规划','Room planner')}</span></button>)}
+      {[1,2].map(n=><button key={n} data-scheme={n} aria-pressed={scheme===n} onClick={()=>go({scheme:n},true)}><span>{n===1?'3D':'2D / 3D'}</span><span>{n===1?t('3D 试摆','3D Studio'):t('空间规划','Room planner')}</span></button>)}
     </div>
     <div className="pl-lang" role="group" aria-label={t('切换语言','Language')}><Icon i={Globe} size={15}/><button data-lang="zh" aria-pressed={zh} onClick={()=>go({zh:true},true)}>中文</button><b></b><button data-lang="en" aria-pressed={!zh} onClick={()=>go({zh:false},true)}>EN</button></div>
    </div></div>
- }
- function ChooseRoom(){
-   const {sku,go,t}=useContext(Context)
-   return <section className="ss-wrap choose-position">
-     <img src={photo(sku)} alt={sku}/>
-     <h1>{t('想把 '+sku+' 放在公寓的哪里？','Where in your apartment will you put '+sku+'?')}</h1>
-     <p>{t('请选择具体房间，开始 3D 试摆。','Choose a room to start your 3D preview.')}</p>
-     <div>{['living','bedroom','corner'].map(key=><button key={key} data-position={key} onClick={()=>go({room:key},true)}>
-       <img src={asset('./assets/'+rooms[key].photo)} alt=""/>
-       <span>{key==='corner'?t('训练角','Gym corner'):t(...rooms[key].label)}<Icon i={ArrowRight}/></span>
-     </button>)}</div>
-   </section>
  }
  function WizardHeader(){
    const {t,scheme,planId,go,close}=useContext(Context)
@@ -235,54 +221,33 @@ export function makeApp(React,kit,asset,content){
   const {scheme,zh,sku,planId}=route
   const t=(cn,en)=>zh?cn:en
   const [empty,setEmpty]=useState(false)
-  const actions=useRef(),cache=useRef({}),origin=useRef('shop')
+  const cache=useRef({})
   const data=content[zh?'zh':'en']
   const key=planId+'-'+sku+(empty?'-empty':'-full')
-  function go(changes,replace=false,anchor){
+  function go(changes,replace=false){
     const next={...route,...changes}
     const hash='#plan-'+next.scheme+'-'+(next.zh?'zh':'en')+(next.sku?'-'+next.sku+(next.planId?'-'+next.planId:'')+(next.room?'@'+next.room:''):'')
     try{history[replace?'replaceState':'pushState'](null,'',hash)}catch{}
     setRoute(next)
-    if(anchor)scrollToSection(anchor,true)
-    else if(!replace||changes.scheme&&next.sku)window.scrollTo({top:0,behavior:'instant'})
+    if(!replace||changes.scheme)window.scrollTo({top:0,behavior:'instant'})
   }
-  function choose(sku,room,from){
-    origin.current=from
-    go({scheme:1,sku,room,planId:null})
-  }
-  const close=(id=origin.current)=>go({sku:null,room:null,planId:null},false,id)
-  function shop(room){
-    go({sku:null,room:null,planId:null})
-    actions.current.shop(room)
-  }
-  function jump(id){
-    if(id==='compare'){
-      go({sku:null,room:null,planId:null})
-      actions.current.compare([sku])
-    }else close(id)
-  }
+  const close=()=>go({scheme:1,planId:null})
+  // Preserve direct links to the separate floor-plan editor without a second
+  // preview entry point or a second canvas on the shopping page.
+  const editor=scheme===2 && sku
   useEffect(()=>{
-   const back=()=>setRoute(read())
-   addEventListener('popstate',back)
-   return()=>removeEventListener('popstate',back)
+    const back=()=>setRoute(read())
+    addEventListener('popstate',back)
+    return()=>removeEventListener('popstate',back)
   },[])
   useLayoutEffect(()=>{
     document.documentElement.lang=zh?'zh-CN':'en'
-    document.title=sku?sku+' · '+t('家庭健身空间规划','Room planner')+' | MERACH':t('小空间家庭健身器材','Home gym for small spaces')+' | MERACH'
-  },[zh,sku])
-  return <Context.Provider value={{...route,t,go,choose,close,empty,setEmpty}}>
-   <div className={'pl-shell '+(sku?'has-studio':'on-site')}>
-    <div hidden={Boolean(sku)} className="pl-campaign" onClick={e=>{
-     const a=e.target.closest('a[href^="#"]')
-     if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
-     const node=document.getElementById(a.hash.slice(1))
-     if(node){e.preventDefault();scrollToSection(node.id)}
-    }}><Campaign data={data} actions={actions}/></div>
-    {sku&&<><Bar/><main className="pl-full"><WizardHeader/>{scheme===1?
-     route.room==='apartment'?<ChooseRoom/>:
-     <Original sku={sku} initialRoom={route.room} zh={zh} products={data.products} onShop={shop} onJump={jump} onChange={(sku,room)=>go({sku,room},true)}/>:
-     planId?<Editor p={PLANS.find(v=>v.id===planId)} cache={cache.current} cacheKey={key} key={key}/>:<ChoosePlan/>}</main></>}
-   </div>
+    document.title=t('小空间家庭健身器材','Home gym for small spaces')+' | MERACH'
+  },[zh])
+  return <Context.Provider value={{...route,t,go,close,empty,setEmpty}}>
+    {editor?<div className="pl-shell has-studio"><Bar/><main className="pl-full"><WizardHeader/>
+      {planId?<Editor p={PLANS.find(v=>v.id===planId)} cache={cache.current} cacheKey={key} key={key}/>:<ChoosePlan/>}
+    </main></div>:<Campaign data={data}/>}
   </Context.Provider>
  }
  return {App}

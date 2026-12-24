@@ -17,6 +17,9 @@ export function furnish(room) {
   const shade = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, emissive: 0xffc481, emissiveIntensity: .37 })
   const leaf = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .77, side: THREE.DoubleSide })
   const batches = new Map()
+  // Separate only the bed or sofa so the pad can be seen through it in storage.
+  const shell = new Map()
+  let stowable = false
 
   function put(geo, tint, x, y, z, rotation, material = main) {
     if (geo.index) geo = geo.toNonIndexed()
@@ -27,6 +30,10 @@ export function furnish(room) {
     const colors = new Float32Array(geo.attributes.position.count * 3)
     for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i)
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+    if (stowable) {
+      if (!shell.has(material)) shell.set(material, material.clone())
+      material = shell.get(material)
+    }
     if (!batches.has(material)) batches.set(material, [])
     batches.get(material).push(geo)
   }
@@ -146,6 +153,7 @@ export function furnish(room) {
   }
   function living() {
     rug()
+    stowable=true
     ao(0,0,-1.98,2.84,1.22,.28)
     for (const x of [-1.08,1.08]) for (const z of [-2.31,-1.68]) {
       cyl(x,.112,z,.045,.034,.224,walnut)
@@ -163,6 +171,7 @@ export function furnish(room) {
     pillow(.78,.673,-1.99,.45,.448,.217,0xbc744d,[-.28,-.3,-.23])
     pillow(.575,.623,-1.809,.422,.264,.196,0xf3dcad,[-.35,-.18,.06])
 
+    stowable=false
     // Metal standard lamp with a gently pleated natural shade.
     const lx=-1.55, lz=-2.08
     ao(lx,0,lz,.54,.54,.2)
@@ -186,6 +195,7 @@ export function furnish(room) {
   }
 
   function bedroom() {
+    stowable=true
     const cx=.24, cz=-.37
     ao(cx,0,cz,2.02,2.22,.32)
     for (const dx of [-.76,.76]) for (const dz of [-.93,.93]) {
@@ -224,6 +234,7 @@ export function furnish(room) {
       const y=side<0?.38:.358
       stick([x,y,z],[x+.009*side,y-.059-.011*Math.cos(i*5),z+.007],.005,0xb5c3b0)
     }
+    stowable=false
     cabinet(1.514,-.992,.586,.417,.479)
     ao(1.514,0,-.992,.772,.649,.23)
     books(1.393,.479,-.927,.82)
@@ -274,6 +285,15 @@ export function furnish(room) {
     mesh.receiveShadow=true
     group.add(mesh)
     geometries.forEach(g=>g.dispose())
+  }
+  const layers=[...shell.values()]
+  // Compile the transparent pass during the first render. Switching material
+  // programs halfway through the slide causes a pause on software WebGL.
+  for(const mat of layers)mat.transparent=true
+  group.userData.reveal = amount => {
+    for(const mat of layers){
+      mat.opacity=1-.85*amount
+    }
   }
   return group
 }

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import oakFile from '../assets/oak.jpg'
+import {windowView,curtains} from './building.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -12,29 +14,6 @@ function texture(w,h,draw){
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
  draw(cv.getContext('2d'),w,h)
  const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t
-}
-function parquet(w,d,corner){
- const nx=Math.ceil(w*198),rows=Math.round(d/.17)
- return texture(nx,rows*34,(c,width,height)=>{
-   let seed=127
-   function random(){seed=seed*16807%2147483647;return seed/2147483647}
-   c.fillStyle='#bf9876';c.fillRect(0,0,width,height)
-   for(let row=0;row<rows;row++){
-    const y=row*34
-    for(let x=-Math.floor(random()*275);x<width;x+=275){
-      c.fillStyle=corner?['#deb184','#e0b58b','#e8bf94','#e5b98d'][Math.floor(random()*4)]:['#e7c298','#ebc9a6','#eac79e','#efcdac','#e5c39d'][Math.floor(random()*5)]
-      c.fillRect(x+.5,y+.5,274.45,33.5)
-      for(let i=0;i<28;i++){
-       c.fillStyle=random()>.5?'rgba(255,249,210,0.17)':'rgba(130,69,29,.065)'
-       c.fillRect(x+random()*60,y+random()*34,60+random()*155,.4+random()*1.75)
-      }
-    }
-   }
-   for(const side of [0,1]){
-    const g=c.createLinearGradient(0,0,side?0:80,side?60:0)
-    g.addColorStop(0,'#50342142');g.addColorStop(1,'#55352200');c.fillStyle=g;c.fillRect(0,0,width,height)
-   }
- })
 }
 function art(second){
  return texture(320,410,(c,w,h)=>{
@@ -59,7 +38,7 @@ export function softShadow(w,d,opacity=.24){
  m.rotation.x=-Math.PI/2;return m
 }
 
-export function architecture(id){
+export function architecture(id,request){
  const group=new T.Group(), {w,d}=plans[id],half=w/2,back=-d/2
  const batches=new Map()
  function box(x,y,z,sx,sy,sz,color,round=0,casts=true){
@@ -76,7 +55,20 @@ export function architecture(id){
  }
  box(0,-.112,0,w-.006,.211,d-.006,'#c6a17d',.035)
  box(0,-.035,0,w,.066,d,'#efd3b4',.009)
- panel(0,.0002,0,w-.006,d-.006,parquet(w,d,id==='corner'),true)
+ const oak=new T.TextureLoader().load(oakFile,request)
+ oak.colorSpace=T.SRGBColorSpace;oak.wrapS=oak.wrapT=T.RepeatWrapping
+ oak.center.set(.5,.5);oak.rotation=Math.PI/2;oak.repeat.set(d/2.9,w/2.9);oak.anisotropy=8
+ const floor=panel(0,.0002,0,w-.006,d-.006,oak,true)
+ floor.material.color.setRGB(1.62,1.68,1.72)
+ floor.material.emissive.setHex(0x473d2a)
+ floor.material.emissiveIntensity=.36
+ const shade=texture(64,64,(c,w,h)=>{
+   const g=c.createLinearGradient(0,0,0,h)
+   g.addColorStop(0,'#271a0d55');g.addColorStop(.32,'#271a0d18');g.addColorStop(1,'#271a0d00')
+   c.fillStyle=g;c.fillRect(0,0,w,h)
+ })
+ const contact=new T.Mesh(new T.PlaneGeometry(w,.42),new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}))
+ contact.position.set(0,.002,back+.28);contact.rotation.x=-Math.PI/2;group.add(contact)
  const warm='#faf0e0',trim='#fffbef',wood='#ad754b'
  function backWall(h,col){
   box(0,h/2,back+.005,w,h,.112,col,.012,false)
@@ -105,7 +97,7 @@ export function architecture(id){
    box(x,1.56,-.58,.104,.044,2.2,trim,0,false)
    box(x+.035,.47,-.58,.23,.07,2.27,'#e4bd8c',.01)
    box(x,2.29,.515,.11,.1,.12,warm,0,false)
-   const pane=new T.Mesh(new T.PlaneGeometry(2.2,1.7),new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,opacity:.42,color:'#cef1ff',depthWrite:false}))
+   const pane=new T.Mesh(new T.PlaneGeometry(2.2,1.7),new T.MeshBasicMaterial({side:T.DoubleSide,map:windowView(25)}))
    pane.position.set(x-.05,1.3,-.58);pane.rotation.y=Math.PI/2;group.add(pane)
    for(const offset of [-1.63,.36])for(let i=0;i<5;i++){
      box(x+.085+i%2*.04,1.23,offset+i*.062,.07,2.12,.087,i%2?'#e8dfca':'#fff6e6',.028,false)
@@ -115,9 +107,22 @@ export function architecture(id){
    sideWall(half-.045,-1.94,1.28,1.27,warm)
    sideWall(half-.045,1.97,1.25,.46,warm)
  }else if(id==='bedroom'){
-   backWall(2.34,'#efdfcf')
-   sideWall(-half+.044,-.79,1.37,1.82,warm)
-   picture(.14,1.66,.635,true)
+   backWall(2.34,'#f3eadc')
+   sideWall(-half+.044,-.79,1.37,.26,warm)
+   // Low side return keeps the walking pad visible, including at floor level.
+   const wx=-1.373
+   const light=new T.Mesh(new T.PlaneGeometry(1.27,1.57),new T.MeshBasicMaterial({map:windowView(124)}))
+   light.position.set(wx,1.34,back+.079);group.add(light)
+   for(const x of [wx-.635,wx,wx+.635])box(x,1.34,back+.093,.042,1.61,.075,trim,.006,false)
+   for(const y of [.55,1.64,2.132])box(wx,y,back+.093,1.31,.04,.075,trim,0,false)
+   box(wx,.513,back+.133,1.48,.065,.195,'#e4c098',.012)
+   box(wx,2.235,back+.16,1.57,.034,.04,wood,.012)
+   const linen=new T.Group()
+   curtains(linen,wx,1.26,.49)
+   linen.position.set(0,.07,back+.122)
+   linen.scale.y=.92
+   group.add(linen)
+   picture(.24,1.68,.635,true)
    box(1.97,.84,back+.121,.42,1.68,.16,'#ead2b8',.03)
    for(let i=0;i<7;i++)box(1.796+.054*i,.86,back+.216,.029,1.62,.04,'#bd8e68',.006)
    sideWall(half-.055,-1.035,.89,1.69,warm)

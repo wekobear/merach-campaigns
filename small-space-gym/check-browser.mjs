@@ -5,28 +5,38 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {chromium} from 'playwright'
 
-const directory='/tmp/small-space-gym-v2/verify'
-const viewports=[[1440,900],[390,844],[1920,1080],[375,812]]
-// Independent expectations from the source catalog and the room brief.
-const catalog=['W50','T12','S15','E27','E32','S19','S26','R28','P14','AB','STEP','Q1S']
+const directory='/tmp/small-space-gym-intuitive/verify'
+const viewports=[[1920,1080],[390,844],[375,812],[1440,900]]
 const models=['W50','T12','R28','P14']
-const scenes={
-  living:['Living room',['W50','T12','P14'],['W50','P14'],'walk past'],
-  corner:['Workout corner',['R28','P14'],['R28'],'8.7 sq ft'],
-  apartment:['Apartment',['S15','Q1S'],['S15'],'5.7 sq ft'],
-  bedroom:['Bedroom',['W50','P14'],['W50'],'7.7 sq ft']
+const catalog=[...models,'S15','E27','E32','AB','STEP','Q1S','S19','S26']
+const facets={
+  room:{bedroom:['W50','P14'],living:['W50','T12','P14'],corner:['R28','P14'],apartment:['S15','Q1S']},
+  method:{'Under bed':['W50'],'Fold upright':['T12','R28','S15'],Corner:['E27','S19','S26'],'Fold compact':['P14','AB','STEP'],'Under desk':['E32']},
+  type:{Walking:['W50','T12'],Cycling:['S15','E27','E32','S19','S26'],Rowing:['R28','Q1S'],Strength:['P14','AB','STEP']}
 }
-const byMethod={'Under bed':['W50'],'Fold upright':['T12','S15','R28'],Corner:['E27','S19','S26'],'Fold compact':['P14','AB','STEP'],'Under desk':['E32']}
-const byType={Walking:['W50','T12'],Cycling:['S15','E27','E32','S19','S26'],Rowing:['R28','Q1S'],Strength:['P14','AB','STEP']}
+const sizes={
+  W50:['50.2 × 22.2 × 6.1 in','50.2 × 22.2 × 6.1 in'],
+  T12:['55.1 × 27.6 × 45.7 in','25.6 × 27.6 × 49.2 in'],
+  R28:['72.6 × 17.3 × 28 in','20.9 × 17.3 × 37.6 in']
+}
+const merge=[
+  ['首页大图与反复导购','① 3D Studio','标题后直接操作，无过渡页'],
+  ['01 按房间选购','① 3D Studio','三个场景联动目录。公寓胶囊直达噪声问答'],
+  ['02 全屋、收纳、摆放分屏','① 3D Studio','单画布、四机型、三视角，直接拖拽与一键收纳'],
+  ['03 三步问答','② Shop equipment','即时筛选与 Quick match，共用原商品卡'],
+  ['04 目录','② Shop equipment','12 款各一份，四张原图可返回同一画布'],
+  ['05 静态表与搭配卡','② Shop equipment','2–3 款对比抽屉、重置与单行搭配提示'],
+  ['06 公寓指南与 07 FAQ','③ Apartment & Space FAQ','两组按需展开，黑色页尾直接返回舞台或全目录']
+]
 
 export async function checkBrowser(html){
+  const report={started:new Date().toISOString(),runs:[],merge,passed:false}
   const server=createServer((req,res)=>{
     if(req.url==='/favicon.ico')return res.writeHead(204).end()
     if(req.url!=='/')return res.writeHead(404).end()
     res.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end(html)
   })
   let browser
-  const report={started:new Date().toISOString(),runs:[],passed:false}
   await mkdir(directory,{recursive:true})
   try{
     server.listen(0,'127.0.0.1')
@@ -35,18 +45,29 @@ export async function checkBrowser(html){
     browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
     report.browser='Chromium '+browser.version()
     for(const [width,height] of viewports){
-      const run={width,height,flows:[],errors:[],screenshots:[],checks:0}
+      const run={width,height,flows:[],errors:[],screenshots:[],checks:0,minContrast:Infinity,minTarget:Infinity}
       report.runs.push(run)
       await verify(browser,url,run)
       run.passed=true
-      console.log(width+' × '+height+' passed ('+run.checks+' layout and interaction checkpoints)')
+      console.log(width+' × '+height+' passed ('+run.checks+' visual and interaction checks)')
     }
-    const offline=await browser.newPage({offline:true})
+    const offline=await browser.newPage({offline:true,reducedMotion:'reduce'})
     const errors=[]
-    offline.on('pageerror',e=>errors.push(e.message))
-    await offline.goto(new URL('./MERACH-Small-Space-3D.html',import.meta.url).href)
-    await offline.locator('[data-space=bedroom]').click()
-    assert.equal(await offline.locator('.room-copy h3').innerText(),'Bedroom')
+    monitor(offline,errors)
+    const file=new URL('MERACH-Small-Space-3D.html',import.meta.url).href
+    await offline.goto(file)
+    await offline.locator('canvas[data-visible=bedroom-W50]').waitFor()
+    await offline.locator('[data-model=P14]').click()
+    await offline.locator('canvas[data-visible=bedroom-P14]').waitFor()
+    assert.match(await offline.locator('.measure').innerText(),/Verify P14 dimensions/)
+    await offline.goto(file+'?scheme=2&sku=W50&layout=studio')
+    await offline.locator('.pl-stage canvas[data-ready=true]').waitFor({timeout:8000})
+    await offline.locator('.pl-store').click()
+    await offline.locator('[data-pad=primary]').waitFor()
+    await offline.locator('.pl-store').click()
+    await offline.locator('[data-pad=primary]').waitFor({state:'detached'})
+    await offline.locator('[data-scheme="1"]').click()
+    await offline.locator('canvas[data-visible=bedroom-W50]').waitFor()
     assert.deepEqual(errors,[])
     report.offline=true
     await offline.close()
@@ -55,9 +76,7 @@ export async function checkBrowser(html){
     report.failure=String(error.stack)
     throw error
   }finally{
-    try{
-      await browser?.close()
-    }finally{
+    try{await browser?.close()}finally{
       if(server.listening){
         const closed=once(server,'close')
         server.close()
@@ -68,53 +87,116 @@ export async function checkBrowser(html){
     report.serverClosed=!server.listening
     report.finished=new Date().toISOString()
     await writeFile(join(directory,'report.json'),JSON.stringify(report,null,2)+'\n')
-    console.log('Browser report:',join(directory,'report.json'))
+    const summary=[
+      '# MERACH 小空间健身 · 极简版验收','',
+      report.passed?'全部通过。':'未通过，见 report.json。','',
+      report.browser+'，Playwright 临时回环服务'+(report.serverClosed?'已关闭。':'未确认关闭。')+(report.offline?'离线单文件与独立户型编辑器通过。':'离线检查未完成。'),'',
+      '## 合并删减对照表：原 7 块 → 现 3 块','',
+      '| 原区块 | 现区域 | 合并方式 |','|---|---|---|',...merge.map(row=>'| '+row.join(' | ')+' |'),'',
+      '## 桌面与触控模拟','',
+      '| 视口 | 检查点 | 最小热区边长 | 最低文本对比度 | W50 收纳中间帧 | 结果 |',
+      '|---|---:|---:|---:|---:|---|',
+      ...report.runs.map(r=>'| '+[r.width+' × '+r.height,r.checks,Math.round(r.minTarget)+' px',r.minContrast.toFixed(2)+':1',r.animation?.samples??0,r.passed?'通过':'未通过'].join(' | ')+' |'),
+      '', '通过条件包括零横向溢出、零坏图、零 console.error、零请求失败与 HTTP 错误、整数像素字号与行高、可见控件至少 44 × 44 px。逐状态检查文字与背景色，对桌面关键交互另测实际悬停色。','',
+      '截图取实际 WebGL 画布，另查中心区域非单色像素。收纳中间帧统计基于渲染时记录的状态，不代表设备帧率或真实购买效果。手机用 Chromium 触控模拟。商品链接与离线源目录核对，未访问外站。','',
+      '12 款中只有 W50、T12、R28、P14 带原图和美国参考价。P14 仅形态示意，规格待确认。占地按机身计算，实际通道、运动净空和收纳方向需另核实。','',
+      ...report.runs.flatMap(r=>['### '+r.width+' px','',...r.flows.map(f=>'- '+f),'',...r.screenshots.map(n=>'['+n+']('+n+')'),''])
+    ]
+    await writeFile(join(directory,'report.md'),summary.join('\n'))
+    console.log('Browser report:',join(directory,'report.md'))
   }
+}
+
+function monitor(page,errors){
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
+  page.on('requestfailed',r=>errors.push('Request failed '+r.url().slice(0,160)))
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url().slice(0,160))})
+}
+
+// Executed in Chromium, using computed colors rather than design-token values.
+function inspect(){
+  const issues=[],root=document.documentElement
+  let minContrast=Infinity,minTarget=Infinity
+  const rgb=s=>s.match(/[.\d]+/g).map(Number)
+  const luminance=values=>values.slice(0,3).map(v=>v/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4)
+    .reduce((sum,n,i)=>sum+[.2126,.7152,.0722][i]*n,0)
+  if(root.scrollWidth>innerWidth)issues.push('Page width '+root.scrollWidth)
+  if(!document.fonts.check('16px "Merach Inter"'))issues.push('Embedded font did not load')
+  for(const img of document.images)if(!img.complete||!img.naturalWidth)issues.push('Broken '+img.alt)
+  const targets=[]
+  for(const el of document.querySelectorAll('.gym *')){
+    const r=el.getBoundingClientRect()
+    if(!r.width||!r.height||el.closest('[inert]')||el instanceof SVGElement)continue
+    const s=getComputedStyle(el),hint=el.textContent.trim().slice(0,36)||el.title||el.className
+    if(s.visibility==='hidden')continue
+    if(el.matches('a,button,select')){
+      minTarget=Math.min(minTarget,r.width,r.height)
+      if(r.width<44||r.height<44)issues.push(hint+' target '+r.width+' x '+r.height)
+      if(r.left<-.5||r.right>innerWidth+.5)issues.push(hint+' offscreen')
+      if(el.scrollWidth>el.clientWidth+1)issues.push(hint+' clipped')
+      if(el.closest('#studio')||el.closest('.compare-bar'))targets.push([el,r])
+    }
+    if(![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&!el.matches('select'))continue
+    if(!s.fontFamily.startsWith('"Merach Inter"'))issues.push(hint+' fallback '+s.fontFamily)
+    if(![s.fontSize,s.lineHeight].every(v=>/^\d+px$/.test(v)))issues.push(hint+' typography '+s.fontSize+' '+s.lineHeight)
+    let bg=[255,255,255]
+    for(let at=el;at;at=at.parentElement){
+      const style=getComputedStyle(at),color=rgb(style.backgroundColor)
+      if(color.length===3||color[3]===1){bg=color;break}
+      if(at.classList.contains('theatre')){bg=[239,238,234];break}
+    }
+    const a=luminance(rgb(s.color)),b=luminance(bg)
+    const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05)
+    minContrast=Math.min(minContrast,ratio)
+    if(ratio<4.5)issues.push(hint+' contrast '+ratio.toFixed(2))
+  }
+  for(const [i,[el,a]] of targets.entries()){
+    for(const [other,b] of targets.slice(i+1)){
+      if(Math.min(a.right,b.right)-Math.max(a.x,b.x)>.1&&Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)>.1)
+        issues.push('Overlap '+el.outerHTML.slice(0,50)+' / '+other.outerHTML.slice(0,50))
+    }
+    const x=a.x+a.width/2,y=a.y+a.height/2
+    if(y>=0&&y<innerHeight&&!document.querySelector('dialog[open]')&&!el.disabled&&!el.contains(document.elementFromPoint(x,y)))
+      issues.push('Blocked '+el.outerHTML.slice(0,60))
+  }
+  const stage=document.querySelector('.stage').getBoundingClientRect()
+  for(const pin of document.querySelectorAll('[data-pin]')){
+    const r=pin.getBoundingClientRect()
+    if(getComputedStyle(pin).visibility!=='visible'||r.x<stage.x||r.y<stage.y||r.bottom>stage.bottom||r.right>stage.right)issues.push('Pin out of bounds')
+  }
+  return {minContrast,minTarget,issues}
 }
 
 async function verify(browser,url,run){
   const {width,height,errors,flows,screenshots}=run
   const mobile=width<768
   const page=await browser.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile})
-  page.setDefaultTimeout(8000)
-  page.on('pageerror',e=>errors.push(e.message))
-  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
-  page.on('requestfailed',r=>errors.push('Request failed '+r.url().slice(0,160)))
-  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url().slice(0,160))})
-  const locate=selector=>page.locator(selector)
-  const activate=locator=>mobile?locator.tap():locator.click()
-  const click=selector=>activate(locate(selector))
-  const press=(selector,name)=>activate(locate(selector).getByRole('button',{name,exact:true}))
-  const text=selector=>locate(selector).innerText()
-  const ids=()=>locate('#shop [data-product]').evaluateAll(items=>items.map(i=>i.dataset.product))
-  const checkRows=async count=>assert.equal(await locate('#compare tbody tr').count(),count)
-  const jump=async selector=>{
-    await locate(selector).evaluate(el=>el.scrollIntoView({behavior:'instant'}))
+  page.setDefaultTimeout(8500)
+  monitor(page,errors)
+  const loc=selector=>page.locator(selector)
+  const click=async selector=>{
+    const target=loc(selector)
+    const r=await target.boundingBox()
+    if(r&&(r.y<0||r.y+r.height>height-(await loc(".compare-bar").count()?85:0))&&!selector.startsWith('.compare-bar'))
+      await target.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+    await (mobile?target.tap():target.click())
   }
-  const landed=async selector=>{
-    await page.waitForFunction(sel=>{
-      const el=document.querySelector(sel)
-      if(!el || el!==document.activeElement)return false
-      const top=el.getBoundingClientRect().top
-      return top>=document.querySelector('.mv3-store-header').offsetHeight-1 && top<100
-    },selector)
+  const text=sel=>loc(sel).innerText()
+  const ids=()=>loc('[data-product]').evaluateAll(items=>items.map(i=>i.dataset.product))
+  const select=(key,value)=>loc('[data-select='+key+']').selectOption(value)
+  const wait=async(room,sku,stored=0)=>{
+    await loc('canvas[data-ready=true][data-motion=idle][data-visible="'+room+'-'+sku+'"][data-stored="'+stored+'"]').waitFor()
+    assert.equal(await loc('[data-pin='+sku+']').count(),1)
+    assert.equal(await loc('[data-model][aria-pressed=true]').getAttribute('data-model'),sku)
+    assert.equal(await loc('[data-room][aria-pressed=true]').getAttribute('data-room'),room)
+    assert.equal(await loc('[data-mode][aria-pressed=true]').getAttribute('data-mode'),String(stored))
   }
-  const audit=async (part,save=false)=>{
-    await page.evaluate(async()=>{await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))})
-    const issues=await page.evaluate(()=>{
-      const bad=[]
-      if(document.documentElement.scrollWidth>innerWidth)bad.push('document width '+document.documentElement.scrollWidth)
-      for(const el of document.images)if(!el.complete||!el.naturalWidth)bad.push('image '+el.alt)
-      for(const el of document.querySelectorAll('button,a,label,select,input[type=range]')){
-        const rect=el.getBoundingClientRect()
-        if(!rect.width||!rect.height||getComputedStyle(el).visibility==='hidden')continue
-        const hint=el.textContent.trim().slice(0,30)||el.title||el.className
-        if(rect.width<43.99||rect.height<43.99)bad.push(hint+' target '+rect.width+' x '+rect.height)
-        if(!el.closest('.comparison-table,.pl-shelf')&&(rect.left<-.5||rect.right>innerWidth+.5))bad.push(hint+' outside viewport '+rect.left+'..'+rect.right)
-      }
-      return bad
-    })
-    assert.deepEqual(issues,[],width+' '+part+' layout: '+issues.join(', '))
+  const audit=async(part,save=false)=>{
+    const {issues,minContrast,minTarget}=await page.evaluate(inspect)
+    run.minContrast=Math.min(run.minContrast,minContrast)
+    run.minTarget=Math.min(run.minTarget,minTarget)
+    assert.deepEqual(issues,[],width+' '+part+' '+issues.join(', '))
     assert.deepEqual(errors,[],width+' '+part+': '+errors.join(', '))
     run.checks++
     if(save){
@@ -123,299 +205,276 @@ async function verify(browser,url,run){
       screenshots.push(name)
     }
   }
-  const filter=async (key,value)=>{
-    if(mobile)await locate('[data-select="'+key+'"]').selectOption(value)
-    else await press('[data-filter="'+key+'"]',value)
+  const arrive=async selector=>{
+    await page.waitForFunction(sel=>{
+      const target=document.querySelector(sel)
+      const r=target.getBoundingClientRect()
+      return document.activeElement===target&&r.y>=-48&&(r.y<64||r.y<innerHeight/2&&scrollY+innerHeight>=document.documentElement.scrollHeight-1)
+    },selector)
+    await page.waitForTimeout(100)
   }
-  const tour=async (id,room,from='#shop')=>{
-    await click(from+' [data-try="'+id+'"]')
-    if(room==='apartment'){
-      assert.match(await text('.choose-position h1'),new RegExp('apartment.*'+id))
-      assert.equal(await locate('[data-position]').count(),3)
-      assert.equal(await locate('canvas').count(),0)
-      await audit('apartment-choice',true)
-      room='living'
-      await click('[data-position=living]')
+  const drag=async(selector,dx,dy,at=.5)=>{
+    const rect=await loc(selector).boundingBox()
+    const x=rect.x+rect.width*at,y=rect.y+rect.height*.5
+    if(mobile){
+      const session=await page.context().newCDPSession(page)
+      const dispatch=(type,points)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:points})
+      await dispatch('touchStart',[{x,y}])
+      for(let i=1;i<=5;i++){
+        await dispatch('touchMove',[{x:x+dx*i/5,y:y+dy*i/5}])
+        await page.waitForTimeout(32)
+      }
+      await dispatch('touchEnd',[])
+      await session.detach()
+    }else{
+      await page.mouse.move(x,y)
+      await page.mouse.down()
+      await page.mouse.move(x+dx,y+dy,{steps:5})
+      await page.mouse.up()
     }
-    const preview=locate('#space-experience[data-location="'+room+'"][data-model-id="'+id+'"]')
-    await preview.locator('canvas[data-ready=true][data-visible~="'+room+'-'+id+'"]').waitFor()
-    assert.equal(await preview.locator('.sp-current small').innerText(),'MERACH '+id)
-    assert.equal(await preview.locator('[data-room][aria-pressed=true]').innerText(),room==='corner'?'Gym corner':scenes[room][0])
-    assert.equal(await preview.locator('[data-pin="'+id+'"].is-current').isVisible(),true)
-    assert.match(await text('.sp-foot'),/door widths, under-bed obstacles, exercise clearance/)
-    await audit('tour-'+room+'-'+id,true)
-    if(id==='P14' && room==='bedroom'){
-      await click('[data-room=all]')
-      await locate('.is-all canvas[data-visible~="bedroom-P14"]').waitFor()
-      await audit('whole-home',true)
-      await click('[data-pin=bedroom]')
-      await preview.locator('canvas[data-visible="bedroom-P14"]').waitFor()
-      await click('[data-room=corner]')
-      await locate('[data-location=corner] canvas[data-visible="corner-P14"]').waitFor()
-      await audit('tour-corner-P14',true)
-      await click('[data-room=bedroom]')
-      await preview.locator('canvas[data-visible="bedroom-P14"]').waitFor()
-    }
-  }
-  const close=async (dest)=>{
-    await press('.pl-wiz','Back to campaign')
-    await landed(dest)
+    await page.waitForTimeout(120)
   }
   try{
-    // Inspect the actual View product target without leaving the test origin.
-    await page.addInitScript(()=>{ window.open=(href)=>{ window.lastDestination=href } })
     await page.goto(url)
-    await locate('.gym-hero').waitFor()
+    await wait('bedroom','W50')
+    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode()))})
     assert.equal(await text('h1'),'A full home gym in a small space.')
-    assert.equal(await text('.gym-copy p'),'Pick a room, explore equipment, and see how it fits before you buy.')
+    assert.equal(await loc('main>section').count(),3)
+    assert.equal(await loc('canvas').count(),1)
     assert.deepEqual(await ids(),catalog)
-    assert.deepEqual(await locate('#shop [data-try]').evaluateAll(items=>items.map(i=>i.dataset.try)),models)
-    const urls=await locate('#shop [data-product]').evaluateAll(items=>Object.fromEntries(items.map(i=>[i.dataset.product,i.querySelector('a').href])))
+    assert.deepEqual(await loc('#shop [data-try]').evaluateAll(items=>items.map(i=>i.dataset.try)),models)
+    assert.deepEqual(await loc('.product-actions strong').allTextContents(),['$299.99','$399.99','$259.99','$189.99'])
+    const urls=await loc('[data-product]').evaluateAll(list=>Object.fromEntries(list.map(el=>[el.dataset.product,el.querySelector('a').href])))
     assert.equal(new Set(Object.values(urls)).size,12)
-    for(const link of Object.values(urls))assert.match(link,/^https:\/\/merach(fit|sport)\.com\/products\//)
-    assert.equal(await locate('#shop [data-product] strong').count(),4)
-    run.layout=await page.evaluate(()=>{
-      const gaps=[...document.querySelectorAll('.gym-page main>section')].slice(1).map(el=>[el.id||'end',Math.round(el.getBoundingClientRect().top-el.previousElementSibling.getBoundingClientRect().bottom)])
-      const steps=['s','m','l','xl'].map(k=>parseInt(getComputedStyle(document.querySelector('.gym-page')).getPropertyValue('--gap-'+k)))
-      const cols=new Set([...document.querySelectorAll('[data-space]')].map(b=>b.offsetLeft)).size
-      return {steps,gaps,cols}
+    for(const u of Object.values(urls))assert.match(u,/^https:\/\/merach(fit|sport)\.com\/products\//)
+    const buy=await loc('.buy').boundingBox()
+    assert(buy.y+buy.height<=height,'Purchase controls above fold')
+    assert.equal(await loc('.questions [aria-expanded=true]').count(),0)
+    assert.equal(await loc('.questions button').count(),6)
+    assert.equal(await loc('[data-pin]').evaluate(el=>getComputedStyle(el).touchAction),'none')
+    assert.equal(await loc('canvas').evaluate(el=>getComputedStyle(el).touchAction),'pan-y')
+    const tip=await loc('.space-tip').boundingBox()
+    assert(tip.y+tip.height<=height,'Space tip above fold')
+    await audit('studio',true)
+    const png=await loc('.stage').screenshot()
+    run.pixelColors=await page.evaluate(async src=>{
+      const image=new Image()
+      image.src='data:image/png;base64,'+src
+      await image.decode()
+      const canvas=document.createElement('canvas')
+      canvas.width=160;canvas.height=100
+      const ctx=canvas.getContext('2d')
+      ctx.drawImage(image,image.width*.28,image.height*.26,image.width*.44,image.height*.58,0,0,160,100)
+      return new Set(new Uint32Array(ctx.getImageData(0,0,160,100).data.buffer)).size
+    },png.toString('base64'))
+    assert(run.pixelColors>500,'Empty WebGL viewport')
+    assert(await loc('canvas').evaluate(c=>!c.getContext('webgl2').isContextLost()))
+    flows.push('首屏渲染、单画布、12 款链接、4 张原图及参考价、字体和热区')
+    if(!mobile){
+      const checkHover=async(sel,bg,color)=>{
+        await loc(sel).hover()
+        await page.waitForTimeout(240)
+        const result=await loc(sel).evaluate(el=>{
+          const s=getComputedStyle(el)
+          return [s.backgroundColor,s.color,s.borderRadius]
+        })
+        assert.deepEqual(result,[bg,color,'6px'],sel+' hover')
+        await audit('hover '+sel)
+      }
+      await checkHover('.buy .solid','rgb(20, 195, 255)','rgb(0, 0, 0)')
+      await checkHover('.buy .stroked','rgb(0, 0, 0)','rgb(255, 255, 255)')
+      for(const s of ['.apt','.unit','[data-view=storage]','[data-mode="1"]','[data-model=T12]']){
+        await loc(s).hover()
+        await audit('hover '+s)
+      }
+      await page.mouse.move(0,0)
+    }
+    assert.equal(await text('.measure b'),sizes.W50[0])
+    await page.evaluate(()=>{
+      const c=document.querySelector('canvas'),timeline=[]
+      window.monitorSlide=new Promise(resolve=>{
+        const observer=new MutationObserver(()=>{
+          const mode=Number(c.dataset.stored)
+          if(mode>0)timeline.push([Math.round(performance.now()),mode])
+          if(mode===1){
+            observer.disconnect()
+            resolve({samples:timeline.length-1,elapsed:timeline.at(-1)[0]-timeline[0][0],
+              maxGap:Math.max(...timeline.slice(1).map(([t],i)=>t-timeline[i][0])),
+              monotone:timeline.slice(1).every(([,v],i)=>v>=timeline[i][1])})
+          }
+        })
+        observer.observe(c,{attributes:true,attributeFilter:['data-stored']})
+      })
     })
-    assert.equal(run.layout.cols,mobile?2:4)
-    const steps=mobile?[16,32,48,100]:width===1920?[40,64,96,160]:[32,48,80,120]
-    assert.deepEqual(run.layout.steps,steps)
-    assert.deepEqual(run.layout.gaps.map(([id])=>id),['rooms','fit','shop','compare','sets','apartment','faq','end'])
-    assert.deepEqual(run.layout.gaps.map(([,size])=>size),[1,3,3,3,2,3,2,2].map(i=>steps[i]))
-    await audit('hero',true)
-    const buttons=locate('.gym-hero button')
-    assert.equal(await buttons.count(),2)
-    for(const i of [0,1]){
-      const b=buttons.nth(i)
-      const colors=()=>b.evaluate(el=>{const s=getComputedStyle(el);return [s.backgroundColor,s.color,s.borderRadius]})
-      assert.deepEqual(await colors(),[i?'rgb(255, 255, 255)':'rgb(0, 0, 0)',i?'rgb(17, 17, 17)':'rgb(255, 255, 255)','6px'])
-      if(!mobile){
-        await b.hover()
-        await page.waitForTimeout(220)
-        assert.deepEqual(await colors(),[i?'rgb(0, 0, 0)':'rgb(20, 195, 255)',i?'rgb(255, 255, 255)':'rgb(0, 0, 0)','6px'])
-      }
-    }
-    await press('.gym-hero','Shop compact equipment')
-    await landed('#shop')
-    await audit('all-products',true)
-    await jump('.gym-hero')
-    await press('.gym-hero','Explore by Room')
-    await landed('#rooms')
-    assert.equal(await locate('.room-tiles button').count(),4)
-    await audit('room-cards',true)
-    if(mobile){
-      await click('.mv3-store-menu')
-      await click('.mv3-store-results a[href="#fit"]')
-      await landed('#fit')
-    }
-    flows.push('Hero routing with motion enabled, room cards, source catalog and reference prices')
-    // Exercise the reduced-motion path on all subsequent jumps.
+    await click('[data-mode="1"]')
+    await wait('bedroom','W50',1)
+    run.animation=await page.evaluate(()=>window.monitorSlide)
+    assert(run.animation.monotone&&run.animation.samples>=2,JSON.stringify(run.animation))
+    assert.equal(await text('.measure b'),sizes.W50[1])
+    assert.match(await text('[data-pin]'),/Under bed/)
+    assert.equal(await loc('canvas').getAttribute('data-pose'),'0.240,0.005,-0.370')
+    await audit('under-bed',true)
+    await click('.unit')
+    assert.equal(await text('.measure b'),'127.5 × 56.4 × 15.5 cm')
+    await click('[data-mode="0"]')
+    await wait('bedroom','W50')
+    assert.equal(await text('.measure b'),'127.5 × 56.4 × 15.5 cm')
+    await click('.unit')
+    const before=await loc('canvas').getAttribute('data-pose')
+    await drag('[data-pin]',mobile?12:24,mobile?6:12)
+    assert.notEqual(await loc('canvas').getAttribute('data-pose'),before,'Drag did not move the model')
+    assert.equal(await loc('[data-view=room]').getAttribute('aria-pressed'),'true','Drag must not click the pin')
+    assert.equal(await page.evaluate(()=>window.scrollY),0)
+    const pin=await loc('[data-pin]').boundingBox()
+    await drag('canvas',mobile?-93:-190,4,.74)
+    assert(Math.abs(pin.x-(await loc('[data-pin]').boundingBox()).x)>2,'Camera did not orbit')
+    await audit('orbited',true)
+    await click('[aria-label="Zoom in"]')
+    await loc('canvas[data-motion=running]').waitFor()
+    await wait('bedroom','W50')
+    await audit('zoom-in')
+    await click('[aria-label="Zoom out"]')
+    await click('[aria-label="Reset view and placement"]')
+    await wait('bedroom','W50')
+    assert.equal(await loc('canvas').getAttribute('data-pose'),before)
+    flows.push('W50 真实收纳中间帧、床下位置、双单位、器材拖拽、视角旋转、缩放和复位')
     await page.emulateMedia({reducedMotion:'reduce'})
-    for(const [room,[name,picks,pins,example]] of Object.entries(scenes)){
-      await jump('#rooms')
-      await click('[data-space='+room+']')
-      await landed(mobile?'#room-detail':'#rooms')
-      assert.equal(await text('.room-copy h3'),name)
-      assert((await text('.room-copy')).includes(example))
-      assert.equal(await text('.room-picks strong'),picks.join(' · '))
-      assert.equal(await locate('#room-detail .gym-button').count(),1)
-      assert.equal(await locate('#rooms [data-try]').count(),0)
-      assert.equal(await locate('[data-hotspot]').count(),pins.length)
-      await audit('room-'+room,true)
-      for(const pin of pins){
-        await click('[data-hotspot='+pin+']')
-        await landed('#product-'+pin)
-        assert.deepEqual(await ids(),picks)
-        await jump('#room-detail')
-      }
-      await press('#rooms','Shop This Room')
-      await landed('#shop')
-      assert.deepEqual(await ids(),picks)
-      assert.equal(await text('[data-filter-room]'),name)
-      await audit('shop-'+room,true)
-      if(room==='living'||room==='corner'){
-        const model=room==='living'?'T12':'R28'
-        await tour(model,room)
-        await close('#product-'+model)
-      }
-      if(room==='bedroom'){
-        await tour('P14',room)
-        assert.match(await text('.sp-info'),/P14 dimensions/)
-        assert.equal(await locate('.sp-info dd').count(),0)
-        await press('.sp-cta','View product')
-        assert.equal(await page.evaluate(()=>window.lastDestination),urls.P14)
-        await close('#product-P14')
-        await tour('W50',room)
-        const dims='50.2 × 22.2 × 6.1 in'
-        assert.deepEqual(await locate('.sp-info dd').allInnerTexts(),[dims,dims])
-        assert.match(await text('.sp-method'),/without folding/)
+    for(const room of ['living','corner','bedroom']){
+      await click('[data-room='+room+']')
+      assert.equal(await loc('[data-select=room]').inputValue(),room)
+      assert.deepEqual(await ids(),facets.room[room])
+      for(const sku of models){
+        await click('[data-model='+sku+']')
+        await wait(room,sku)
+        assert.equal(await loc('.buy a').getAttribute('href'),urls[sku])
+        if(sku==='P14')assert.match(await text('.measure'),/Verify P14 dimensions/)
+        else assert.equal(await text('.measure b'),sizes[sku][0])
+        await audit(room+'-'+sku,room==='corner'&&sku==='R28'||room==='living'&&sku==='T12')
         await click('[data-mode="1"]')
-        assert.equal(await text('.sp-info [data-current=true] dd'),dims)
-        await click('.sp-unit')
-        assert.deepEqual(await locate('.sp-info dd').allInnerTexts(),['127.5 × 56.4 × 15.5 cm','127.5 × 56.4 × 15.5 cm'])
-        await click('.sp-unit')
+        await wait(room,sku,1)
+        if(sku==='P14')assert.match(await text('.measure'),/Verify P14 dimensions/)
+        else assert.equal(await text('.measure b'),sizes[sku][1])
+        if(room==='living'&&sku==='W50')assert.match(await text('[data-pin]'),/Under sofa/)
+        await audit(room+'-'+sku+'-stored',room==='corner'&&sku==='R28')
         await click('[data-mode="0"]')
-        const pin=locate('[data-pin=W50]')
-        const before=await pin.getAttribute('style')
-        const box=await locate('.sp-canvas canvas').boundingBox()
-        await page.mouse.move(box.x+box.width*.28,box.y+box.height*.56)
-        await page.mouse.down()
-        await page.mouse.move(box.x+box.width*.7,box.y+box.height*.56,{steps:4})
-        await page.mouse.up()
-        await page.waitForFunction(s=>document.querySelector('[data-pin=W50]').getAttribute('style')!==s,before)
-        await click('[data-view=storage]')
-        await press('.sp-slider','Stored')
-        await locate('.sp-slider input').evaluate(el=>{if(el.value!=='100')throw Error('Storage state')})
-        await audit('storage',true)
-        await click('[data-view=place]')
-        await click('.sp-place')
-        await press('.sp-editor','Rotate 90°')
-        assert.equal(await locate('.sp-editor [aria-label=Undo]').isEnabled(),true)
-        await press('.sp-editor','Undo')
-        await audit('placement',true)
-        await press('.sp-editor','Done')
-        await click('[data-view=tour]')
-        if(width===375 || width===1440){
-          await click('[data-scheme="2"]')
-          await audit('floor-plans')
-          await click('[data-layout=studio]')
-          await locate('.pl-stage canvas[data-ready=true]').waitFor()
-          await audit('studio',true)
-          await press('.pl-edit','Under bed')
-          await locate('.pl-stashed').waitFor()
-          await press('.pl-edit','Retrieve')
-          await click('[data-scheme="1"]')
-          await locate('[data-location=bedroom] canvas[data-visible="bedroom-W50"]').waitFor()
-          flows.push('Optional Room planner, studio layout, W50 stored under bed and retrieved, return to Home tour')
-        }
-        await press('.sp-cta','Compare')
-        await landed('#compare')
-        await checkRows(1)
-        assert.equal(await text('#compare tbody th'),'W50')
-        await press('#compare','Reset')
-        await jump('#shop')
+        await wait(room,sku)
       }
-      await press('#shop','View all')
-      await landed('#shop')
-      assert.deepEqual(await ids(),catalog)
-      assert.equal(await text('[data-space][aria-pressed=true]'),name)
-      if(room==='apartment'){
-        await jump('#fit')
-        await press('#fit','Continue')
-        await press('#fit','Continue')
-        await landed('#fit')
-        assert.equal(await locate('#fit input:checked').inputValue(),'apartment')
-        await audit('finder-apartment',true)
-        await press('#fit','Back')
-        await press('#fit','Back')
-        await tour('P14',room)
-        await close('#product-P14')
-      }
-      flows.push(name+' · hotspots '+pins.join('/')+', Shop This Room '+picks.join('/')+', View all and room recall')
     }
-    flows.push('WebGL visible meshes, model and room handoff, all rooms, View product target (no network), apartment prompt, W50 sizes/units, drag, storage, placement, rotate, undo and compare')
-    for(const [key,values] of [['method',byMethod],['type',byType]]){
-      for(const [value,matches] of Object.entries(values)){
-        await filter(key,value)
-        assert.deepEqual(await ids(),matches)
+    for(const view of ['storage','top','room']){
+      await click('[data-view='+view+']')
+      await wait('bedroom','P14')
+      assert.equal(await loc('[data-view='+view+']').getAttribute('aria-pressed'),'true')
+      await audit('camera-'+view,view==='top')
+    }
+    flows.push('减少动态效果、三个视角、12 种房间与机型组合及全部展开和收纳尺寸')
+    await click('.apt')
+    await arrive('#faq')
+    assert.match(await text('.questions [id$="-panel"]:not([inert])'),/decibel.*No model is guaranteed silent/s)
+    await audit('noise',true)
+    await click('.questions button[aria-expanded=true]')
+    assert.equal(await loc('.questions [aria-expanded=true]').count(),0)
+    await click('[data-topic="1"]')
+    assert.equal(await loc('.questions button').count(),5)
+    await click('.questions>div:first-child button')
+    await click('.questions>div:nth-child(2) button')
+    assert.equal(await loc('.questions [aria-expanded=true]').count(),1)
+    await audit('sizing')
+    await click('footer .inverse')
+    await arrive('#shop')
+    assert.deepEqual(await ids(),catalog)
+    await audit('catalog',true)
+    flows.push('公寓捷径、噪声声明、六条公寓问题、五条核心 FAQ、独占展开与页尾全目录')
+    for(const [key,options] of Object.entries(facets)){
+      for(const [value,expected] of Object.entries(options)){
+        await select(key,value)
+        assert.deepEqual(await ids(),expected,key+' '+value)
         await audit(key+'-'+value)
       }
-      await filter(key,'All')
-      assert.deepEqual(await ids(),catalog)
+      await select(key,'All')
     }
-    await filter('method','Under bed')
-    await filter('type','Strength')
-    assert.equal(await locate('.empty-selection').isVisible(),true)
-    await press('#shop','View all')
+    await select('room','bedroom')
+    await select('type','Walking')
+    await select('method','Under bed')
+    assert.deepEqual(await ids(),['W50'])
+    await select('type','Rowing')
+    assert.deepEqual(await ids(),[])
+    assert(await loc('.empty').isVisible())
+    await click('[data-clear]')
     assert.deepEqual(await ids(),catalog)
-    flows.push('Five storage and four activity filters, intersection, empty and clear states')
-    await jump('#fit')
-    await press('#fit','Skip to equipment')
-    await landed('#shop')
-    await jump('#fit')
-    await click('#fit [value=Walking]')
-    await press('#fit','Continue')
-    await click('#fit [value="Under bed"]')
-    await press('#fit','Continue')
-    await landed('#fit')
-    assert.equal(await locate('#fit input:checked').inputValue(),'bedroom')
-    await audit('finder-room',true)
-    await click('#fit [value=corner]')
-    assert.equal(await locate('#fit input:checked').inputValue(),'corner')
-    await click('#fit [value=bedroom]')
-    await press('#fit','See my recommendations')
-    await landed('#fit')
-    assert.deepEqual(await locate('[data-result]>b').allInnerTexts(),['Your pick','Another option','Matching set'])
-    assert.deepEqual(await locate('[data-result]').evaluateAll(els=>els.map(el=>el.dataset.result)),['W50','T12','pair'])
-    assert.equal(await text('[data-result=pair] h3'),'W50 + P14')
-    assert.match(await text('#fit'),/Measure the actual opening/)
-    await audit('finder-results',true)
-    await tour('T12','bedroom','#fit')
-    await close('#fit')
-    await press('[data-result=T12]','Compare')
-    await landed('#compare')
-    await checkRows(2)
-    await press('#compare','Reset')
-    flows.push('Finder skip, Apartment and editable Bedroom preselection, W50 / T12 / W50 + P14 results, T12 in bedroom and compare')
-    await checkRows(12)
-    assert.equal(await locate('#compare thead th').count(),8)
-    assert.deepEqual((await locate('#compare tr').filter({hasText:'P14'}).locator('td').allInnerTexts()).slice(0,2),['Check product guide','Check product guide'])
-    for(const id of ['W50','P14','R28'])await click('#compare [value='+id+']')
-    await checkRows(3)
-    assert.equal(await locate('#compare input:disabled').count(),9)
-    await audit('three-models',true)
+    await click('[data-model=W50]')
+    await click('.mast nav button:first-child')
+    await arrive('#shop')
+    await click('[data-match]')
+    assert.equal(await loc('[data-badge=pick]').innerText(),'Top Pick')
+    assert.equal(await loc('[data-badge=pair]').innerText(),'Pair With')
+    assert.deepEqual((await ids()).slice(0,2),['W50','P14'])
+    assert.equal(new Set(await ids()).size,12)
+    await audit('quick-match',true)
+    for(const [key,value,id,pair] of [['room','apartment','S15','P14'],['type','Rowing','R28','AB'],['type','Strength','P14','STEP']]){
+      await select(key,value)
+      assert.equal((await ids())[0],id)
+      assert.equal(await loc('.pair-link').getAttribute('href'),urls[pair])
+      assert.match(await text('.suggestion'),/no bundle or discount/)
+      if((await ids()).includes(pair))assert.equal(await text('[data-product='+pair+'] [data-badge=pair]'),'Pair With')
+      else assert.match(await text('.suggestion'),/Pair With.*outside filters/s)
+      await audit('pair-'+id)
+      await select(key,'All')
+    }
+    await click('[data-match]')
+    flows.push('三类筛选、交集与空结果、快速推荐及四组原始搭配，筛选外推荐有单独标明')
+    for(const sku of models){
+      await click('[data-try='+sku+']')
+      await arrive('#studio')
+      const room=await loc('#studio').getAttribute('data-location')
+      await wait(room,sku)
+      await audit('preview-'+sku)
+    }
+    await click('.buy [data-compare]')
+    assert.equal(await loc('#shop [data-compare=P14]').getAttribute('aria-pressed'),'true')
+    assert.equal(await loc('.compare-bar').count(),0)
+    await click('.one-more')
+    await arrive('#shop')
+    assert.deepEqual(await ids(),catalog)
+    assert.equal(await loc('#shop [data-compare=P14]').getAttribute('aria-pressed'),'true')
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await click('[data-try=W50]')
+    await arrive('#studio')
+    await wait('bedroom','W50')
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await click('.buy [data-compare]')
+    await audit('two-selected',true)
+    await click('.compare-bar .solid')
+    assert.equal(await loc('#compare .spec-id').count(),2)
+    assert.equal(await loc('#compare dt').count(),7)
+    assert.match(await text('#compare'),/Verify P14 dimensions/)
+    await audit('compare-two')
+    await click('#compare [aria-label=Close]')
+    await click('#shop [data-compare=T12]')
+    assert(await loc('#shop [data-compare=R28]').isDisabled())
+    await click('.compare-bar .solid')
+    assert.equal(await loc('#compare .spec-id').count(),3)
+    assert.equal(await loc('#compare dd').count(),21)
+    assert((await text('#compare')).includes(sizes.T12[1]))
+    await audit('compare-three',true)
+    await page.keyboard.press('Escape')
+    await click('.compare-bar [aria-label="Remove W50"]')
+    assert(await loc('#shop [data-compare=R28]').isEnabled())
+    await click('.compare-bar .solid')
+    await click('#compare .text-action')
+    assert.equal(await loc('.compare-bar,dialog[open],[data-compare][aria-pressed=true]').count(),0)
+    flows.push('四个 3D 预览回跳、跨区域共享的选择、两款和三款对比、上限、移除、Esc 与 Reset')
+    await click('footer .light')
+    await arrive('#studio')
+    await click('[data-lang]')
+    assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN')
+    await audit('chinese')
     if(mobile){
-      const table=locate('.comparison-table')
-      await table.evaluate(el=>{el.scrollLeft=el.scrollWidth})
-      assert(await table.evaluate(el=>el.scrollLeft>0 && el.querySelector('td:last-child').getBoundingClientRect().right<=innerWidth))
-      await table.evaluate(el=>{el.scrollLeft=0})
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+      await page.waitForTimeout(180)
+      await drag('canvas',0,-152,.8)
+      await page.waitForFunction(()=>scrollY>30)
+      flows.push('真实触控事件检查画布纵向手势可滚动页面')
     }
-    await press('#compare','Reset')
-    await checkRows(12)
-    assert.equal(await locate('#compare input:checked').count(),0)
-    await jump('#sets')
-    assert.deepEqual(await locate('.gym-sets article').evaluateAll(cards=>cards.map(c=>[...c.querySelectorAll('a')].map(a=>a.href))),[['W50','P14'],['S15','P14'],['R28','AB'],['P14','STEP']].map(pair=>pair.map(id=>urls[id])))
-    await audit('sets',true)
-    flows.push('Compare 12 → 3 and nine locked → Reset 12, P14 unverified, four two-item sets')
-    for(const [section,n] of [['apartment',6],['faq',5]]){
-      await jump('#'+section)
-      if(section==='apartment')assert.match(await text('#apartment'),/no verified decibel comparison.*No model is guaranteed silent/)
-      const items=locate('#'+section+' .gym-questions button')
-      assert.equal(await items.count(),n)
-      await audit(section,true)
-      for(const item of await items.all()){
-        await activate(item)
-        assert.equal(await item.getAttribute('aria-expanded'),'true')
-        assert.equal(await locate('#'+section+' [aria-expanded=true]').count(),1)
-      }
-    }
-    await jump('.gym-end')
-    assert.equal(await locate('.gym-end').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 0)')
-    await audit('end',true)
-    await press('.gym-end','Start the finder')
-    await landed('#fit')
-    assert.equal(await locate('#fit [value=Walking]').isVisible(),true)
-    await click('#room-detail .gym-button')
-    await landed('#shop')
-    assert.deepEqual(await ids(),['W50','P14'])
-    await jump('.gym-end')
-    await press('.gym-end','Shop all compact equipment')
-    await landed('#shop')
-    assert.deepEqual(await ids(),catalog)
-    flows.push('Six apartment questions, five FAQs, both closing actions including clear room filter')
-    await click('header [aria-label="Switch to Chinese"]')
-    await jump('#rooms')
-    assert.equal(await text('.room-copy h3'),'卧室')
-    await audit('zh',true)
-    flows.push('Language switch keeps selected room')
-  }catch(error){
-    await page.screenshot({path:join(directory,width+'-failure.png')}).catch(()=>{})
-    run.failure=String(error.stack)
-    throw error
-  }finally{
-    await page.close()
-  }
+    assert.deepEqual(errors,[])
+  }finally{await page.close()}
 }

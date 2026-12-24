@@ -1,26 +1,53 @@
 import assert from 'node:assert/strict'
 import {Box3, Vector3} from 'three'
 import {createEquipment} from './src/equipment.js'
-import {home,turn,canPlace,roomLayout,overview,stations,folded} from './src/layout.js'
+import {canPlace,stations,folded} from './src/layout.js'
+import {createT12} from './src/treadmill.js'
+import {fitPin} from './src/pins.js'
+import {toggleComparison,area,dimension,filterProducts,all,recommend} from './src/guidance.js'
 import {GEAR,PLANS,initialItems,valid,obj,snapUnderBed,underBed} from './src/plans.js'
 import {canFit,corners} from './src/geometry.js'
 import {readFileSync} from 'node:fs'
 const dims={W50:[[1.275,.564,.155],[1.275,.564,.155]],R28:[[1.844,.44,.711],[.531,.44,.955]]}
-for(const [room,poses] of Object.entries(home))for(const [id,pose] of Object.entries(poses)){
- const result=turn(room,id,poses)
- assert(result&&canPlace(room,id,result,poses),room+id+' rotation')
- assert(canPlace(room,id,pose,poses))
- assert(!canPlace(room,id,[9,9,pose[2]],poses))
- const {group,setStored}=createEquipment(id)
+dims.T12=[[1.39954,.70104,1.16078],[.65024,.70104,1.24968]]
+for(const id of GEAR){
+ const {group,setStored}=id==='T12'?createT12():createEquipment(id)
  const size=new Vector3()
  const measure=t=>{setStored(t);const box=new Box3().setFromObject(group,true);assert(box.min.y>=-.005);box.getSize(size);return [size.x,size.z,size.y]}
  const start=measure(0)
  for(let t=0;t<=1;t+=.05)assert(measure(t).every(Number.isFinite))
  if(dims[id])for(let i=0;i<2;i++)measure(i).forEach((d,k)=>assert(Math.abs(d-dims[id][i][k])<.006,id+' size '+d))
  assert.deepEqual(start,measure(0))
- console.log(room,id,'ok')
+ console.log(id,'geometry ok')
 }
-assert(!canPlace('living','W50',[0,1.2,0],home.living))
+for(const [room,poses] of Object.entries(stations))for(const id of GEAR){
+ assert(canPlace(room,id,poses[id]),room+' '+id+' starting pose')
+ assert(!canPlace(room,id,[9,9,0]),room+' '+id+' outside room')
+ assert(folded[room][id].every(Number.isFinite))
+}
+assert(!canPlace('living','W50',[-1.1,1.2,0]))
+assert.deepEqual(folded.bedroom.W50,[.24,-.37,Math.PI/2])
+assert.deepEqual(folded.living.W50,[0,-2,0])
+// Independent collision stress test. Force three labels to project to the
+// same point, including the edges, with a zoom dock already in the way.
+for(const width of [359,374,1344,1488])for(const x of [0,width/2,width])for(const y of [0,120,232]){
+ const occupied=[{x:width-52,y:50,w:48,h:132}]
+ for(const w of [140,80,80]){
+   const box=fitPin({x,y},w,44,width,232,occupied)
+   assert(box&&box.w>=44&&box.h>=44&&box.x>=0&&box.y>=0&&box.x+w<=width&&box.y+44<=232)
+   assert(occupied.every(r=>box.x+w<=r.x||box.y+44<=r.y||box.x>=r.x+r.w||box.y>=r.y+r.h))
+   occupied.push(box)
+ }
+}
+assert.equal(area([50.2,22.2,6.1],false),'7.7 ft²')
+assert.equal(dimension([50.2,22.2,6.1],true),'127.5 × 56.4 × 15.5 cm')
+assert.deepEqual(GEAR.reduce(toggleComparison,[]),GEAR.slice(0,3))
+assert.deepEqual(toggleComparison(['W50','T12'],'W50'),['T12'])
+const sample=[{id:'W50',type:'Walking',method:'Under bed'},{id:'S15',type:'Cycling',method:'Fold upright'},{id:'P14',type:'Strength',method:'Fold compact'}]
+assert.deepEqual(recommend(filterProducts(sample,{...all,room:'apartment'}),'apartment','W50'),{pick:'S15',pair:'P14'})
+assert.deepEqual(recommend(filterProducts(sample,{...all,type:'Strength'}),'bedroom','W50'),{pick:'P14',pair:'STEP'})
+assert.deepEqual(recommend([],'bedroom','W50'),{})
+console.log('12 room / model stations, pin collisions, units, matching and comparison passed.')
 assert.deepEqual(new Set(GEAR),new Set(['W50','T12','R28','P14']))
 assert.deepEqual(PLANS.map(p=>p.id).sort(),['garage','one','studio','two'])
 for(const p of PLANS)for(const gear of GEAR)for(const empty of [false,true]){
@@ -100,31 +127,18 @@ for(const [start,end] of [['Jn=[{id:','],Yn='],['Cr=[{id:','],wr=']]){
  const i=source.indexOf(start),j=source.indexOf(end,i)
  assert(i>0 && j>i && js.includes(source.slice(i,j+1)),'Original product catalog must be preserved: '+start)
 }
-assert(js.includes('MerachStudio.makeApp(l,{Button:P,Header:Fn,Footer:Rn,Collapse:Sn},offlineAsset'))
+assert(js.includes('MerachStudio.makeApp(l,{Button:P,Collapse:Sn},offlineAsset'))
 assert(js.includes('(StudioApp,{})'))
 const studioStart=js.indexOf('var MerachStudio=')
 assert(studioStart>0,'missing bundled studio')
-for(const str of ['Shop This Room','Explore by Room','Try in my space','放进空间试试','View all','Shop all compact equipment'])assert(js.includes(str),str)
-for(const room of ['bedroom','living','corner']){
-  for(const model of GEAR){
-    const poses=roomLayout(room,model)
-    assert.deepEqual(poses[model],stations[room][model])
-    assert(canPlace(room,model,poses[model],poses),room+' '+model)
-    assert(folded[room][model].every(Number.isFinite))
-    const {anchors,layout}=overview(room,model)
-    assert.equal(anchors[room],model)
-    assert.equal(new Set(Object.values(anchors)).size,3)
-    for(const [key,id] of Object.entries(anchors))assert(canPlace(key,id,layout[key][id],layout[key]))
-  }
-}
-console.log('All 12 room and equipment pairings have valid starting positions and storage poses.')
-for(const id of ['room-choice','room-modes','measure','ss-preview-heading']){
- assert(!js.includes('`'+id+'`')&&!js.includes('"'+id+'"')&&!js.includes('#'+id),'legacy '+id)
-}
+for(const str of ['Preview in 3D','Quick match','Pair With','Top Pick','Apartment & Space FAQ','Back to 3D Studio','Browse All Equipment','Verify P14 dimensions'])assert(js.includes(str),str)
+for(const str of ['Shop This Room','Explore by Room','Try in my space','Find your fit in three steps','Build your workout set','Start the finder','comparison-table','room-tiles'])assert(!js.slice(studioStart).includes(str),'retired module '+str)
+assert(body.includes('--font-sans:"Merach Inter", "Inter", sans-serif'))
+assert(body.includes('@font-face{font-family:Merach Inter;'))
 assert(!/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=(?!["']data:image\/)|@import\s*["'(]/i.test(body),'external script or stylesheet')
 assert(!/\bimport\s*\(|\bfrom\s*["'](?:three|lucide|\.\/)/.test(js),'unbundled import')
 const files=JSON.parse(js.split('const embeddedFiles=')[1].split(';const offlineAsset=')[0])
-for(const key of ['logo/logo-en.svg','scene-walk-strength.png',...GEAR.map(id=>'small-space/'+id.toLowerCase()+'.jpg')]){
+for(const key of ['logo/logo-en.svg',...GEAR.map(id=>'small-space/'+id.toLowerCase()+'.jpg')]){
  assert(/^data:image\/[^,]+;base64,.+/.test(files['./assets/'+key]),'missing embedded '+key)
 }
 assert(js.slice(studioStart).includes('data:image/jpeg;base64,'),'floor texture')
