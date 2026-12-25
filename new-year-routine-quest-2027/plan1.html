@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#15201a">
+  <meta name="description" content="活动期间通过 MERACH 美国、加拿大或澳大利亚官网购买指定器材，即算报名。收货后拍三段运动视频，每上传成功一段记一次打卡，完成三次即完赛。">
+  <title>新年，新习惯 · MERACH 新年运动习惯挑战</title>
+  <link rel="stylesheet" href="three-quest.css">
+  <link rel="stylesheet" href="three-modules.css">
+  <link rel="stylesheet" href="rpg-ugc.css">
+  <script defer src="approved-clips.js"></script><script defer src="rpg-ugc.js"></script>
+  <script defer src="three-modules.js"></script>
+  <script defer src="three-quest.js"></script>
+</head>
+<body>
+  <a class="tq-skip" href="#main">跳到主要内容</a>
+  <header class="tq-header" id="header"></header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="tq-footer" id="footer"></footer>
+  <div id="tq-live" class="tq-sr" role="status" aria-live="polite"></div>
+  <dialog id="quest-dialog" aria-labelledby="quest-dialog-title">
+    <div class="tq-dialog-inner" id="quest-dialog-inner"></div>
+  </dialog>
+
+  <!-- Line art and laurel reused from the first campaign page. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+    <linearGradient id="tq-laurel-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0B8" stop-opacity=".22"/><stop offset="50%" stop-color="#F5C451" stop-opacity=".95"/><stop offset="100%" stop-color="#B88323" stop-opacity=".55"/>
+    </linearGradient>
+    <symbol id="tq-laurel" viewBox="0 0 64 68">
+      <path fill="none" stroke="url(#tq-laurel-gold)" stroke-width="1.4" stroke-linecap="round" opacity=".6" d="M52 60C30 52 18 35 16 10"/>
+      <path fill="url(#tq-laurel-gold)" opacity=".48" d="M16 10c-5 2-9 7-8 12 5-1 9-5 8-12z"/>
+      <path fill="url(#tq-laurel-gold)" opacity=".65" d="M17 20c-7 1-12 6-12 12 6 0 11-5 12-12z"/>
+      <path fill="url(#tq-laurel-gold)" opacity=".8" d="M21 31c-7 0-13 5-14 11 7 1 13-4 14-11z"/>
+      <path fill="url(#tq-laurel-gold)" opacity=".92" d="M28 42c-7-1-13 3-15 9 7 2 14-2 15-9z"/>
+      <path fill="url(#tq-laurel-gold)" opacity=".98" d="M38 51c-7-2-14 1-17 7 7 3 15 0 17-7z"/>
+      <path fill="url(#tq-laurel-gold)" opacity=".85" d="M49 58c-6-3-13-1-17 4 6 4 14 2 17-4z"/>
+      <path fill="url(#tq-laurel-gold)" opacity=".5" d="M19 18c4-5 10-7 14-4-2 5-8 7-14 4z"/>
+      <path fill="url(#tq-laurel-gold)" opacity=".7" d="M24 29c4-5 11-6 15-2-3 5-10 6-15 2z"/>
+      <path fill="url(#tq-laurel-gold)" opacity=".86" d="M31 40c5-4 12-5 16 0-4 5-11 5-16 0z"/>
+      <path fill="url(#tq-laurel-gold)" opacity=".94" d="M41 49c5-3 12-3 16 2-5 4-12 3-16-2z"/>
+    </symbol>
+    <symbol id="tq-art-cash" viewBox="0 0 96 68">
+      <rect x="8" y="14" width="66" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <rect x="14" y="20" width="54" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/>
+      <circle cx="41" cy="34" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <text x="41" y="38.5" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700" font-family="Inter,sans-serif">$</text>
+      <path d="M68 42h18a3 3 0 0 1 0 6H68M68 48h18a3 3 0 0 1 0 6H68" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
+      <path d="M16 7l1.5 3.5L21 12l-3.5 1.5L16 17l-1.5-3.5L11 12l3.5-1.5z" fill="currentColor" opacity=".75"/>
+    </symbol>
+    <symbol id="tq-art-gift" viewBox="0 0 96 68">
+      <rect x="20" y="26" width="56" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <rect x="16" y="18" width="64" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <line x1="48" y1="18" x2="48" y2="58" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M48 18c-3-8-14-10-15-4s9 6 15 4zm0 0c3-8 14-10 15-4s-9 6-15 4z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="79" cy="11" r="2" fill="currentColor" opacity=".6"/>
+    </symbol>
+    <symbol id="tq-art-spotlight" viewBox="0 0 96 68">
+      <rect x="24" y="10" width="48" height="48" rx="12" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="48" cy="34" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="61" cy="21" r="2.2" fill="currentColor"/>
+      <path d="M14 20l4-4M82 20l-4-4M14 48l4 4M82 48l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>
+    </symbol>
+    </defs>
+  </svg>
+  <div class="tq-sticky" id="tq-sticky" hidden><button type="button" class="tq-btn tq-primary" id="tq-sticky-btn"></button></div>
+  <noscript><p>请启用 JavaScript 参加体验。<span lang="en">Enable JavaScript to try the challenge.</span></p></noscript>
+</body>
+</html>

@@ -1,0 +1,187 @@
+:root {--font-sans:"Merach Inter", "Inter", sans-serif}
+html,body {scroll-behavior:auto;margin:0;background:white;line-height:24px;font-family:var(--font-sans);font-size:16px}
+.ss-wrap,.gym .wrap {width:min(1488px,calc(100% - 96px));margin-inline:auto}
+.gym {--ink:#111;--secondary:#515459;--line:#d9dbdc;--mist:#f4f5f5;--sky:#14c3ff;color:var(--ink);font:400 16px/24px var(--font-sans);font-variant-numeric:tabular-nums}
+.gym [hidden] {display:none!important}
+.gym :is(h1,h2,h3,p,dl,dt,dd) {margin:0}
+.gym :is(button,a,select) {cursor:pointer;min-height:44px;min-width:44px;font-weight:550;border-radius:6px;outline-offset:2px;scroll-margin:16px}
+.gym :is(button,a) {display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:14px;line-height:20px;transition:transform .16s}
+.gym button:active {scale:1}
+.gym button:disabled {color:#5c6063;background:#eee;opacity:1;cursor:default}
+.gym :is(button,select,a):focus-visible {outline:2px solid #006b93}
+.gym [tabindex="-1"] {outline:0}
+.gym svg {flex:none}
+.gym h2:not(.identity h2) {font-size:36px;line-height:44px;letter-spacing:-.045em;font-weight:620}
+.gym .segment {display:flex;align-items:center;gap:0;background:white;padding:4px;border-radius:6px}
+.gym .segment button {padding:0 16px;white-space:nowrap}
+.gym .segment button[aria-pressed=true] {background:black;color:white}
+.gym .action {padding:0 20px;min-height:48px;gap:8px;white-space:nowrap;border:1px solid transparent;border-radius:6px;font:550 15px/20px var(--font-sans);letter-spacing:-.016em}
+.gym .solid {background:black;color:white}
+.gym .stroked {border-color:#111;background:white;color:black}
+.gym .stroked[aria-pressed=true] {background:#dff6ff;border-color:transparent;color:#004861}
+.mast,.mast nav,.shop-heading,.facets,.suggestion,.product-actions,.compare-bar,.drawer-heading,footer .wrap {display:flex;align-items:center}
+.gym {--mast-height:64px;--bar-inset:max(12px,env(safe-area-inset-bottom))}
+.mast {height:var(--mast-height);justify-content:space-between}
+.mast img {height:auto}
+.mast nav {gap:28px}
+.mast nav button:last-child {gap:8px}
+.mast:after {content:"";position:absolute;inset:calc(var(--mast-height) - 1px) 0 auto;height:1px;background:#ececee}
+.workbench,.answers {padding-block:88px;scroll-margin-top:-40px}
+.shop-heading {justify-content:space-between;gap:8px}
+.shop-heading h2 span {font-weight:460;color:var(--secondary);font-size:20px;line-height:24px;letter-spacing:-.02em}
+.gym .match:not(:disabled) {border-color:#a3dcf0;background:#e9f9ff;color:#003f55}
+.gym .action.match[aria-pressed=true]:not(:disabled) {background:#111;color:white;border-color:#111}
+.facets {gap:12px;margin-top:24px;flex-wrap:wrap}
+.facets label {position:relative;display:flex;align-items:center;gap:8px;padding-left:16px;border:1px solid #c3c6c8;border-radius:6px}
+.facets label span {font-size:14px;line-height:20px;color:var(--secondary)}
+.facets label[data-active=true] {border-color:#111}
+.facets select {font-size:15px;line-height:20px;background:none;appearance:none;padding-right:36px;field-sizing:content;min-width:68px}
+.facets label svg {position:absolute;right:12px;pointer-events:none}
+.gym .text-action {text-decoration:underline;text-underline-offset:4px}
+.suggestion {flex-wrap:wrap;gap:4px 8px;padding:12px 0 16px;font-size:14px;line-height:20px}
+.suggestion span b {margin-left:4px;font-weight:620}
+.gym .pair-link {gap:4px;text-decoration:underline;text-underline-offset:4px}
+.suggestion small,.gym .note {color:var(--secondary);font-size:13px;line-height:20px}
+.suggestion small {margin-left:auto}
+.gym .empty {padding:44px 0;color:var(--secondary)}
+.catalog {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.catalog article {position:relative;display:flex;flex-direction:column;min-width:0;border-radius:6px}
+.gym .preview {position:relative;height:200px;width:100%;background:var(--mist);padding:12px 12px 36px}
+.preview img {height:100%;width:88%;object-fit:contain;mix-blend-mode:multiply}
+.preview span {position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:8px;font:550 13px/20px var(--font-sans);padding:8px 12px;border-radius:6px}
+.product-name {padding:16px 0 8px}
+.product-name h3 {font-size:18px;line-height:24px;letter-spacing:-.03em;font-weight:600}
+.product-name p {color:var(--secondary);font-size:14px;line-height:20px;margin-top:4px}
+.product-actions {margin-top:auto;flex-wrap:wrap;justify-content:space-between}
+.gym .product-actions .action {color:#111;background:none;font-size:14px;line-height:20px;min-height:44px;padding:0 4px;border:0;gap:4px}
+.gym .product-actions .see-product {margin-left:-4px;text-decoration:underline;text-underline-offset:4px}
+.gym .product-actions .action[aria-pressed=true] {background:#e1f6ff;color:#004861;padding:0 8px}
+.gym .product-actions .action:disabled {color:#626262}
+.product-actions strong {font:600 17px/24px var(--font-sans);letter-spacing:-.02em;order:-1}
+.catalog .featured {padding-bottom:12px}
+.catalog .compact {padding:16px 0 0;border-top:1px solid var(--line);border-radius:0}
+.compact .product-name {padding:0 0 8px 52px}
+.activity-mark {position:absolute;top:16px;left:0;display:grid;place-items:center;width:40px;height:44px;background:var(--mist);border-radius:6px}
+.badge {background:#111;color:white;position:absolute;top:12px;left:12px;border-radius:4px;padding:4px 8px;font:580 13px/20px var(--font-sans)}
+.badge[data-badge=pair] {background:#d5f5ff;color:#00394d}
+.compact.matched {background:#f4f7f8;border:0;border-radius:6px;padding:52px 12px 0}
+.compact.matched .activity-mark {top:52px;left:12px;background:white}
+.gym .note {margin-top:24px}
+.answers {display:grid;grid-template-columns:1fr 1.5fr;gap:32px;border-top:1px solid var(--line)}
+.answers h2 {text-wrap:balance}
+.answers .segment {background:var(--mist);width:fit-content;margin-bottom:16px}
+.gym .questions button {min-height:64px;padding:16px 0;justify-content:space-between;text-align:left}
+.questions button span {color:#161616;font-size:17px;line-height:24px;font-weight:550;letter-spacing:-.01em}
+.questions button svg {color:#414141}
+.questions [id$=-panel] div {color:var(--secondary);font-size:16px;line-height:24px}
+.gym footer {background:#080808;color:white;padding:60px 0}
+footer .wrap {gap:12px}
+.gym footer h2 {margin-right:auto}
+.gym .light {background:white;color:black}
+.gym .inverse {background:#080808;color:white;border-color:white}
+.compare-slot {display:flex;justify-content:center;align-items:flex-start;min-height:var(--compare-height,0px)}
+.gym .compare-bar {padding:8px;border-radius:6px;background:white;border:1px solid #d2d5d6;gap:8px}
+.gym .compare-bar[data-floating] {position:fixed;bottom:var(--bar-inset);left:50%;transform:translateX(-50%);box-shadow:0 4px 32px #0002;z-index:3}
+.gym .compare-bar button:not(.solid) {padding:0 12px;background:var(--mist);gap:4px}
+.gym.has-bar footer {padding-bottom:calc(var(--compare-height) + var(--bar-inset) + 24px)}
+.has-bar :is(#shop,#faq,footer) :is(button,a,select) {scroll-margin-bottom:calc(var(--compare-height) + var(--bar-inset) + 12px)}
+html:has(#compare[open]) {overflow:hidden}
+#compare {width:min(840px,100%);max-width:100%;max-height:min(90svh,840px);margin:auto auto 0;border:none;border-radius:6px 6px 0 0;background:white;color:#111;overscroll-behavior:contain;padding:0}
+#compare::backdrop {background:#05070974}
+#compare>div {padding:0 32px 32px}
+.drawer-heading {gap:12px;padding:16px 0}
+#compare h2 {font-size:26px;line-height:32px;margin-right:auto}
+#compare .spec-names,#compare dl div {display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:4px 16px}
+#compare .spec-names {position:sticky;top:0;background:white;border-bottom:1px solid #aaa}
+.gym .spec-id {justify-content:flex-start;font-size:18px;line-height:24px;font-weight:620}
+#compare dl div {padding-block:12px;border-bottom:1px solid #e2e2e2}
+#compare dt {grid-column:1/-1;color:var(--secondary);font-size:13px;line-height:20px}
+#compare dd {font-weight:500;font-size:15px;line-height:20px;overflow-wrap:anywhere;text-wrap:pretty}
+@media(hover:hover) {
+  .gym :is(.segment button,.zoom-stack button,.model-strip button,.apt,.unit,.check-item,.compare-bar button:not(.solid)):not(:disabled):hover {background:#dedfdf;color:#000}
+  .gym .segment button[aria-pressed=true]:not(:disabled):hover,.gym .stroked:not(:disabled):hover,.gym .preview:hover span,.gym .match:not(:disabled):hover {background:black;color:white;border-color:black}
+  .gym .mast button:hover,.gym :is(.see-product,.pair-link,.spec-id):hover {color:#006080}
+  .gym :is(.solid,.light,.pin):hover {background:#14c3ff;color:black;border-color:#14c3ff}
+  .gym .compare-bar .solid:hover {opacity:1}
+  .gym .pin:hover svg {color:black}
+  .gym .inverse:hover {background:white;color:black}
+}
+@media(max-width:1339px) {
+  .product-actions strong {width:100%;margin-bottom:4px}
+}
+@media(max-width:1100px) {
+  .ss-wrap,.gym .wrap {width:calc(100% - 48px)}
+  .catalog {gap:16px}
+  .product-name h3 {font-size:16px;line-height:20px}
+  .gym .product-actions .action {font-size:13px;line-height:20px}
+  .gym h2:not(.identity h2) {font-size:30px;line-height:36px}
+}
+@media(max-width:960px) {
+  .catalog {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .answers {grid-template-columns:1fr}
+  .gym footer .wrap {flex-wrap:wrap;justify-content:center}
+  .gym footer h2 {width:100%;text-align:center;margin-bottom:16px}
+}
+@media(max-width:760px) {
+  .ss-wrap,.gym .wrap {width:calc(100% - 32px)}
+  .gym {--mast-height:52px}
+  .mast img {width:108px}
+  .mast nav {gap:8px}
+  .mast nav button {font-size:13px;line-height:20px}
+  .mast nav button:last-child {gap:4px}
+  .workbench,.answers {padding-block:56px;scroll-margin-top:-32px}
+  .gym h2:not(.identity h2) {font-size:24px;line-height:28px}
+  .shop-heading h2 span {display:none}
+  .gym .match {font-size:13px;line-height:20px;gap:4px;padding:0 8px;min-height:44px}
+  .facets {display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px;margin-top:16px}
+  .facets label {flex-direction:column;align-items:stretch;min-width:0;padding:4px 0 0;gap:0}
+  .facets label span {padding-left:8px;font-size:12px;line-height:16px;position:absolute;pointer-events:none}
+  .facets select {padding:16px 16px 0 8px;width:100%;font-size:13px;line-height:20px}
+  .facets label svg {right:4px;top:4px}
+  .facets .text-action {grid-column:1/-1;justify-self:end}
+  .suggestion {padding:4px 0 16px;gap:0 4px;font-size:13px;line-height:20px}
+  .suggestion small {margin:0;font-size:12px;line-height:16px}
+  .gym .pair-link {font-size:13px;line-height:20px}
+  .catalog {gap:12px}
+  .gym .preview {height:156px}
+  .preview span {padding-inline:4px;gap:4px;font-size:12px;line-height:16px}
+  .product-name {padding:12px 0 8px}
+  .product-name h3 {font-size:15px;line-height:20px}
+  .product-name p {font-size:12px;line-height:16px}
+  .product-actions {display:grid;grid-template-columns:1fr}
+  .gym .product-actions .action {width:100%;margin:0}
+  .gym .product-actions .see-product {background:var(--mist);text-decoration:none}
+  .product-actions strong {font-size:16px;line-height:20px;margin-bottom:12px}
+  .catalog .featured {padding:0}
+  .catalog .compact {padding-top:12px}
+  .compact .product-name {padding:0 0 12px}
+  .catalog .compact.matched {padding:44px 4px 0}
+  .activity-mark {display:none}
+  .badge {font-size:12px;line-height:16px;top:6px;left:6px}
+  .answers {gap:20px}
+  .answers .segment {width:100%;margin-bottom:8px}
+  .gym .answers .segment button {font-size:14px;line-height:20px;padding:0 4px;flex:1;white-space:normal}
+  .questions button span,.questions [id$=-panel] div {font-size:15px;line-height:24px}
+  .gym footer {padding:40px 0}
+  .gym footer .action {width:100%}
+  .gym .compare-bar {gap:4px;padding:4px;max-width:calc(100% - 16px)}
+  .gym .compare-bar button:not(.solid) {padding:0 8px;font-size:13px;line-height:16px}
+  .gym .compare-bar .solid {padding:0 12px;font-size:13px;line-height:20px}
+  #compare>div {padding:0 16px 24px}
+  #compare h2 {font-size:20px;line-height:24px}
+  #compare dl div,#compare .spec-names {gap:4px 8px}
+  #compare dd {font-size:13px;line-height:20px}
+  #compare dt {font-size:12px;line-height:16px}
+  .gym .spec-id {font-size:16px;line-height:20px}
+}
+@media(max-width:400px) {
+  .facets {gap:4px}
+  .facets select {padding-inline:4px 0;font-size:12px;line-height:16px}
+  .facets label span {padding-left:4px}
+  .gym .shop-heading h2 {font-size:21px;line-height:24px}
+  .gym .compare-bar button:not(.solid) {padding:0 4px}
+  .gym .compare-bar .solid {padding:0 8px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .gym * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

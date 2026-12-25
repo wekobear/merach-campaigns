@@ -1,0 +1,1 @@
+{"name":"merach-space-lab","type":"module","private":true,"scripts":{"build":"node build.mjs","start":"node serve.mjs","test":"node check.mjs"},"dependencies":{"lucide":"^0.468.0","three":"0.180.0"},"devDependencies":{"esbuild":"0.25.12","playwright":"1.58.2"}}

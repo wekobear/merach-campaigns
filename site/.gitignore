@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Build output and tool caches
+dist/
+.vite/
+.vite-temp/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
