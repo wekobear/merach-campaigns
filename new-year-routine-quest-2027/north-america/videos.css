@@ -17,8 +17,8 @@
 #community ol { list-style: none; }
 #community li { display: flex; align-items: center; }
 #community li > [data-clip] { display: flex; align-items: center; flex: 1; min-width: 0; height: 100%; }
-#wv-panel { margin-top: 24px; scroll-margin-top: 106px; }
-.wv-hint { color: var(--wv-grey); font-size: 22px; line-height: 26px; margin: 17px 0 27px; }
+#wv-panel { scroll-margin-top: 24px; }
+.wv-hint { color: var(--wv-grey); font-size: 22px; line-height: 26px; margin-bottom: 27px; }
 .wv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px; }
 .wv-expand { margin-top: 38px; }
 .wv-expand, #wv-board { scroll-margin-block: 24px; }
@@ -220,8 +220,8 @@ li:last-child .wv-thumb img { top: 40.63%; left: -.6%; }
     padding-block: 60px 32px;
   }
   #community h2 { font-size: 24px; line-height: 33px; }
-  #wv-panel { margin-top: 16px; scroll-margin-top: 65px; }
-  .wv-hint { margin-block: 12px; font-size: 14px; line-height: 20px; }
+  #wv-panel { scroll-margin-top: 16px; }
+  .wv-hint { margin-bottom: 12px; font-size: 14px; line-height: 20px; }
   .wv-pair { grid-template-columns: 1fr; gap: 12px; }
   .wv-feature {
     aspect-ratio: 343/195.391;

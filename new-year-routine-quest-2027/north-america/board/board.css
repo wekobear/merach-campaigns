@@ -1,3 +1,12 @@
+.workout-videos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.workout-videos > [role="tabpanel"] { width: 100%; min-width: 0; }
+
 .board {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -103,6 +112,7 @@ footer img { object-position: center top; }
   li:nth-child(odd) { scroll-snap-align: start; }
 }
 @media (max-width: 767px) {
+  .workout-videos { row-gap: 12px; }
   .board {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "heading" "cards" "controls";

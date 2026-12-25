@@ -203,8 +203,11 @@ export function mountTabs(host: HTMLElement, onChange: (key: string) => void) {
   ];
   function select(key: string) {
     flushSync(() => root.render(
-      <Tabs className="wv-tabs" variant="segmented" segmentSize="scene" ariaLabel="Workout videos"
-        items={items} value={key} onChange={select}/>
+      <div className="workout-videos">
+        <slot name="heading"/>
+        <Tabs className="wv-tabs" variant="segmented" segmentSize="scene" ariaLabel="Workout videos"
+          items={items} value={key} onChange={select}/>
+      </div>
     ));
     onChange(key);
   }

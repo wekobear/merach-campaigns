@@ -88,8 +88,8 @@
 
   root.setAttribute('aria-labelledby', 'wv-heading');
   root.innerHTML = `
-    <h2 id="wv-heading">Workout Videos</h2>
     <div id="wv-panel">
+      <h2 slot="heading" id="wv-heading">Workout Videos</h2>
       <p slot="liked" class="wv-hint">Ranked by likes. Judges pick winners.</p>
       <div slot="liked" class="wv-pair">
         <div class="wv-feature">
