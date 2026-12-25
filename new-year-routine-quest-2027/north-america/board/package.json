@@ -1,0 +1,24 @@
+{
+  "name": "merach-north-america-board",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build"
+  },
+  "dependencies": {
+    "merach-design-system": "https://codeload.github.com/wekobear/merach-design-system/tar.gz/ac737768a5802f94c9a168ef4336ad2c05b7dda1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "1.80.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "vite": "8.3.8"
+  }
+}

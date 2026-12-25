@@ -1,0 +1,3 @@
+@import 'merach-design-system/src/index.css';
+@source './node_modules/merach-design-system/src/components/merach-ui/{Card,Image,Modal,Dialog,Tabs,Button,Avatar,Link,CarouselControls}.tsx';
+@source './*.tsx';

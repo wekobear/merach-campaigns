@@ -202,8 +202,12 @@ async function main() {
 
   async function serve(req, res, path) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return reject(req, res, 405, 'method_not_allowed');
-    const name = path === '/' ? 'index.html' : path.slice(1);
-    const resource = /^(?:[a-z\d_-]+\.(?:html|css|js)|assets\/(?:[a-z\d_-]+\/)*[a-z\d_.-]+)$/i.test(name);
+    if (path === '/north-america') {
+      res.writeHead(302, { Location: '/north-america/' });
+      return res.end();
+    }
+    const name = path === '/' || path === '/north-america/' ? path.slice(1) + 'index.html' : path.slice(1);
+    const resource = /^(?:north-america\/)?(?:[a-z\d_-]+\.(?:html|css|js)|assets\/(?:[a-z\d_-]+\/)*[a-z\d_.-]+)$/i.test(name);
     const media = TYPE[extname(name).toLowerCase()];
     if (!resource || !media) return reject(req, res, 404, 'not_found');
     let file;
