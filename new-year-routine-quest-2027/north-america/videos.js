@@ -89,13 +89,9 @@
   root.setAttribute('aria-labelledby', 'wv-heading');
   root.innerHTML = `
     <h2 id="wv-heading">Workout Videos</h2>
-    <div class="wv-tabs" role="tablist" aria-label="Workout videos">
-      <button type="button" role="tab" id="wv-liked" aria-controls="wv-panel">Most liked</button>
-      <button type="button" role="tab" id="wv-examples" aria-controls="wv-panel">Filming examples</button>
-    </div>
-    <div id="wv-panel" role="tabpanel">
-      <p class="wv-hint"></p>
-      <div class="wv-pair">
+    <div id="wv-panel">
+      <p slot="liked" class="wv-hint">Ranked by likes. Judges pick winners.</p>
+      <div slot="liked" class="wv-pair">
         <div class="wv-feature">
           <button type="button" data-clip="run" aria-haspopup="dialog">
             <span class="wv-blur"></span><span class="wv-photo"></span><span class="wv-shade"></span>
@@ -114,51 +110,29 @@
             </li>`).join('')}
         </ol>
       </div>
-      <div class="wv-expand">
+      <div slot="liked" class="wv-expand">
         <section id="wv-board" aria-label="Full leaderboard" tabindex="-1" hidden></section>
         <button class="wv-full" type="button" aria-expanded="false" aria-controls="wv-board">View full leaderboard</button>
       </div>
-      <section id="wv-gallery" aria-label="Creator spotlight" hidden></section>
+      <p slot="examples" class="wv-hint">See how creators film their workouts. Examples are not ranked.</p>
+      <section slot="examples" id="wv-gallery" aria-label="Creator spotlight"></section>
     </div>
     ${dialog('wv-preview')}`;
 
   const panel = root.querySelector('#wv-panel');
   const expansion = panel.querySelector('.wv-expand');
   const gallery = root.querySelector('#wv-gallery');
-  const tabs = [...root.querySelectorAll('[role="tab"]')];
   const board = root.querySelector('#wv-board');
   const full = root.querySelector('.wv-full');
   const preview = root.querySelector('#wv-preview');
 
-  function selectTab(active) {
-    tabs.forEach(tab => {
-      tab.setAttribute('aria-selected', tab === active);
-      tab.tabIndex = tab === active ? 0 : -1;
-    });
-    panel.setAttribute('aria-labelledby', active.id);
-    const showingExamples = active.id === 'wv-examples';
-    panel.querySelector('.wv-hint').textContent = showingExamples
-      ? 'See how creators film their workouts. Examples are not ranked.'
-      : 'Ranked by likes. Judges pick winners.';
-    panel.querySelector('.wv-pair').hidden = showingExamples;
-    expansion.hidden = showingExamples;
-    gallery.hidden = !showingExamples;
-    if (showingExamples) {
+  const selectTab = MerachBoard.mountTabs(panel, key => {
+    if (key === 'examples') {
       setExpanded(false);
       if (!updateExamples) updateExamples = mountCards(gallery, examples, 'examples');
     }
-  }
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => selectTab(tab));
-    tab.addEventListener('keydown', event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const target = event.key.startsWith('Arrow') ? tabs.find(other => other !== tab)
-        : event.key === 'Home' ? tabs[0] : tabs.at(-1);
-      selectTab(target);
-      target.focus();
-    });
   });
+
   function mountCards(host, items, layout) {
     return MerachBoard.mount(host, boardEntries(items), {
       play: (id, autoplay) => showPreview(entries.get(id), true, autoplay),
@@ -180,11 +154,16 @@
   }
   full.addEventListener('click', () => setExpanded(board.hidden));
   function openLinkedTab() {
-    if (location.hash === '#wv-examples') selectTab(tabs[1]);
-    if (location.hash === '#wv-liked' || location.hash === '#wv-board') selectTab(tabs[0]);
-    if (location.hash === '#wv-board') setExpanded(true);
+    if (location.hash === '#wv-board') {
+      selectTab('liked');
+      setExpanded(true);
+    } else if (location.hash === '#wv-liked' || location.hash === '#wv-examples') {
+      selectTab(location.hash === '#wv-examples' ? 'examples' : 'liked');
+      // Fragment navigation cannot target the tab labels inside the shadow root.
+      panel.scrollIntoView({ block: 'start' });
+    }
   }
-  selectTab(tabs[0]);
+  selectTab('liked');
   window.addEventListener('hashchange', openLinkedTab);
   openLinkedTab();
 

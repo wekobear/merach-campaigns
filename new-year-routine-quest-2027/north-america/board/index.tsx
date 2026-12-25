@@ -178,7 +178,7 @@ function Board({ entries, layout, ...actions }: Actions & { entries: Entry[]; la
 }
 
 // Isolate the component library's theme and preflight from the campaign page.
-export function mount(host: HTMLElement, entries: Entry[], actions: Actions, layout: Layout = 'leaderboard') {
+function createMerachRoot(host: HTMLElement) {
   if (!document.getElementById('wv-properties')) {
     const properties = document.createElement('style');
     properties.id = 'wv-properties';
@@ -191,7 +191,28 @@ export function mount(host: HTMLElement, entries: Entry[], actions: Actions, lay
   const container = document.createElement('div');
   container.className = 'merach-root';
   shadow.append(styles, container);
-  const root = createRoot(container);
+  return createRoot(container);
+}
+
+// Keep the existing campaign markup and video players mounted in the two library panels.
+export function mountTabs(host: HTMLElement, onChange: (key: string) => void) {
+  const root = createMerachRoot(host);
+  const items = [
+    { key: 'liked', label: <span id="wv-liked">Most liked</span>, content: <slot name="liked"/> },
+    { key: 'examples', label: <span id="wv-examples">Filming examples</span>, content: <slot name="examples"/> }
+  ];
+  function select(key: string) {
+    flushSync(() => root.render(
+      <Tabs className="wv-tabs" variant="segmented" segmentSize="scene" ariaLabel="Workout videos"
+        items={items} value={key} onChange={select}/>
+    ));
+    onChange(key);
+  }
+  return select;
+}
+
+export function mount(host: HTMLElement, entries: Entry[], actions: Actions, layout: Layout = 'leaderboard') {
+  const root = createMerachRoot(host);
   const update = (items: Entry[]) => root.render(<Board entries={items} layout={layout} {...actions}/>);
   flushSync(() => update(entries));
   return update;
