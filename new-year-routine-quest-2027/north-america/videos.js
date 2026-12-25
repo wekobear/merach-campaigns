@@ -28,6 +28,11 @@
       date: 'Jan 18, 2027', equipment: 'Indoor Cycling Bike', collection: 'indoor-cycling-bikes', cover: 'assets/board/pace.jpg',
       film: '29548745adfc4eec8275f314ab46a6c5.HD-1080p-2.5Mbps-84616088' }
   ];
+  const featuredCount = 4;
+  const remainingClips = clips.slice(featuredCount).map((clip, index) => ({
+    ...clip, rank: featuredCount + index + 1
+  }));
+
   // Keep example reactions independent of contest likes even when the film is shared.
   // Likes and dates are sample data. Durations come from the video metadata.
   const examples = [
@@ -71,7 +76,7 @@
       button.firstElementChild.textContent = count(entries.get(id));
     });
     if (entries.get(id).sourceId) updateExamples(boardEntries(examples));
-    else updateBoard?.(boardEntries(clips));
+    else updateBoard?.(boardEntries(remainingClips));
     try { localStorage.setItem(storageKey, JSON.stringify([...likes])); } catch { /* Keep the in-memory state. */ }
   }
 
@@ -101,7 +106,7 @@
           ${likeButton(clips[0])}
         </div>
         <ol class="wv-list" start="2">
-          ${clips.slice(1, 4).map((clip, i) => `
+          ${clips.slice(1, featuredCount).map((clip, i) => `
             <li>
               <button type="button" data-clip="${clip.id}" aria-haspopup="dialog">
                 ${rank(i + 2)}<span class="wv-thumb"><img src="assets/f9a6bc86f3dc7f2d.png" alt=""></span>${byline(clip)}
@@ -145,7 +150,7 @@
     full.setAttribute('aria-expanded', expanded);
     full.textContent = expanded ? 'Show less' : 'View full leaderboard';
     if (expanded && !updateBoard) {
-      updateBoard = mountCards(board, clips, 'leaderboard');
+      updateBoard = mountCards(board, remainingClips, 'leaderboard');
     }
     if (expanded) {
       if (full.matches(':focus-visible')) board.focus({ preventScroll: true });

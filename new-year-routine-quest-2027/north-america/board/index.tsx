@@ -16,6 +16,7 @@ interface Entry {
   cover: string;
   liked: boolean;
   count: string;
+  rank?: number;
   sourceId?: string;
   duration?: string;
 }
@@ -24,8 +25,8 @@ interface Actions {
   toggle: (id: string) => void;
 }
 
-function VideoCard({ entry, rank, play, toggle }: Actions & { entry: Entry; rank?: number }) {
-  const example = rank === undefined;
+function VideoCard({ entry, play, toggle }: Actions & { entry: Entry }) {
+  const example = entry.rank === undefined;
   const like = <Button size="sm" variant="ghost" aria-label={'Like ' + entry.title} aria-pressed={entry.liked}
     onClick={() => toggle(entry.id)}
     icon={example ? <ThumbsUp aria-hidden size={15} fill={entry.liked ? 'currentColor' : 'none'}/> :
@@ -35,7 +36,7 @@ function VideoCard({ entry, rank, play, toggle }: Actions & { entry: Entry; rank
   return <Card className="video-card" padded={false} ariaLabel={'Preview ' + entry.title} onClick={() => play(entry.id)}>
     <div className="cover">
       <Image src={entry.cover} alt="" width="100%" aspectRatio="3 / 2" radius="none"/>
-      {!example && <span className="rank">#{rank}</span>}
+      {!example && <span className="rank">#{entry.rank}</span>}
       <span className="play"><Play aria-hidden size={15} fill="currentColor"/></span>
     </div>
     <div className="details">
@@ -149,30 +150,25 @@ function Board({ entries, layout, ...actions }: Actions & { entries: Entry[]; la
     };
   }, [entries.length]);
 
-  const controls = <div className="controls">
-    <CarouselControls count={stops.length} activeIndex={page}
-      ariaLabel={examples ? 'Filming example slides' : 'Leaderboard pages'}
-      showArrows={false} onChange={index => track.current?.scrollTo({ left: stops[index] })}/>
-  </div>;
-
   return <div className={'board ' + layout} onKeyDown={libraryOpen ? wrapLibraryFocus : undefined}>
     <div className="heading">
       <h3>{examples ? 'Creator spotlight' : 'Full leaderboard'}</h3>
       {!examples && <p>Sample entries · Likes do not affect judging.</p>}
     </div>
-    {!examples && controls}
-    <ol ref={track} aria-label={examples ? 'Filming examples' : 'Ranked workout videos'}>
-      {entries.map((entry, i) => <li key={entry.id}>
-        <VideoCard rank={examples ? undefined : i + 1} entry={entry} {...actions}/>
+    <div className="controls">
+      <CarouselControls count={stops.length} activeIndex={page}
+        ariaLabel={examples ? 'Filming example slides' : 'Leaderboard pages'}
+        showArrows={false} onChange={index => track.current?.scrollTo({ left: stops[index] })}/>
+    </div>
+    <ol ref={track} start={entries[0]?.rank} aria-label={examples ? 'Filming examples' : 'Ranked workout videos'}>
+      {entries.map(entry => <li key={entry.id}>
+        <VideoCard entry={entry} {...actions}/>
       </li>)}
     </ol>
-    {examples && <>
-      {controls}
-      <Button className="more" variant="ghost" size="sm" aria-haspopup="dialog"
-        onClick={() => setLibraryOpen(true)}>
-        View More &gt;
-      </Button>
-    </>}
+    {examples && <Button className="more" variant="ghost" size="sm" aria-haspopup="dialog"
+      onClick={() => setLibraryOpen(true)}>
+      View More &gt;
+    </Button>}
     {libraryOpen && <FilmLibrary entries={entries} {...actions} close={() => setLibraryOpen(false)}/>}
   </div>;
 }
